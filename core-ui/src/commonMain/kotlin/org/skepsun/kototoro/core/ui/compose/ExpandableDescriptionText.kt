@@ -23,15 +23,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import org.skepsun.kototoro.core.ui.adaptive.tvFocusable
-import org.skepsun.kototoro.core.ui.markdown.markdownAnnotatedString
+import org.skepsun.kototoro.core.ui.markdown.rememberDescriptionAnnotatedString
 
 /**
  * The details description (Android's `DetailsHeader`): collapsed to [collapsedMaxLines] with the last lines fading
  * out, and a click on the text toggles the whole of it. Only text that actually overflows becomes clickable, so a
- * short description stays plain text.
- *
- * The text is Markdown, the way a source writes it (`**Year:**`, `[AniList](…)`, bullets); it is flattened into one
- * annotated string so that the line limiting here keeps working, with links staying clickable.
+ * short description stays plain text. Markdown in [text] is formatted and its web links open on tap; see
+ * [rememberDescriptionAnnotatedString].
  */
 @Composable
 fun ExpandableDescriptionText(
@@ -44,11 +42,9 @@ fun ExpandableDescriptionText(
 ) {
     var canExpand by remember(text) { mutableStateOf(false) }
     val baseStyle = MaterialTheme.typography.bodyMedium
+    val formattedText = rememberDescriptionAnnotatedString(text)
     Text(
-        text = markdownAnnotatedString(
-            markdown = text,
-            style = if (lineHeight != TextUnit.Unspecified) baseStyle.copy(lineHeight = lineHeight) else baseStyle,
-        ),
+        text = formattedText,
         style = if (lineHeight != TextUnit.Unspecified) baseStyle.copy(lineHeight = lineHeight) else baseStyle,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
