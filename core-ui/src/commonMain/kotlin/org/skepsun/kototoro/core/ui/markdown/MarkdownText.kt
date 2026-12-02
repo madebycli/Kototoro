@@ -379,6 +379,9 @@ private fun markdownColors(): MarkdownColors {
     return remember(link, quote, rule, codeBackground) { MarkdownColors(link, quote, rule, codeBackground) }
 }
 
+/**
+ * The text of a description: Markdown rendered with bold, italic, links and bullets, keeping the source's line
+ * breaks, so the details page's line limit still applies. Only `http` and `https` links become clickable.
  */
 @Composable
 fun rememberDescriptionAnnotatedString(markdown: String): AnnotatedString {
@@ -402,6 +405,7 @@ fun buildDescriptionAnnotatedString(markdown: String, linkColor: Color): Annotat
                 is MarkdownBlock.Quote -> "❯ ${block.text}"
                 is MarkdownBlock.ListItem -> "  ".repeat(block.depth) + block.marker + " " + block.text
                 is MarkdownBlock.Code -> block.text
+                is MarkdownBlock.Table -> (listOf(block.header) + block.rows).joinToString("\n") { it.joinToString(" | ") }
                 MarkdownBlock.Rule -> DESCRIPTION_RULE
             }
             if (block is MarkdownBlock.Code) {
