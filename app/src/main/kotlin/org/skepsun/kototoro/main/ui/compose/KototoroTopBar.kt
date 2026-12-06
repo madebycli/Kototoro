@@ -781,9 +781,11 @@ fun KototoroTopBar(
         }
     }
 
+    val isSearchStrip = topBarStyle == TopBarStyle.SEARCH_STRIP
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .searchStripHeaderBackground(isSearchStrip)
             .padding(top = statusBarPadding.calculateTopPadding())
     ) {
         val switcherPlacement = segmentedSwitcherPlacement(segmentedSwitcherState, topBarStyle)
@@ -833,6 +835,25 @@ fun KototoroTopBar(
                     if (verticalBarActions == null) {
                         actionGroup(false, shownButtons - 1)
                     }
+                },
+            )
+        } else if (isSearchStrip) {
+            SearchStripFieldRow(
+                query = query,
+                onSearchClick = onSearchClick,
+                fieldHeight = topBarControlHeight,
+                iconSize = topBarIconSize,
+                alpha = { collapsedAlpha },
+                downFocus = contentDownFocus,
+                hasStrip = segmentedSwitcherState != null || compactTabsState != null || filterRailState != null,
+                actions = if (verticalBarActions == null) {
+                    {
+                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides topBarControlHeight) {
+                            actionButtons(Int.MAX_VALUE)
+                        }
+                    }
+                } else {
+                    null
                 },
             )
         } else {
@@ -992,7 +1013,15 @@ fun KototoroTopBar(
                 )
             }
         }
-        filterRailState?.let { state ->
+        if (isSearchStrip) {
+            SearchStripRails(
+                switcher = segmentedSwitcherState,
+                tabs = compactTabsState,
+                filterRail = filterRailState,
+                alpha = { collapsedAlpha },
+            )
+        }
+        filterRailState?.takeUnless { isSearchStrip }?.let { state ->
             CompactTopBarFilterRail(
                 state = state,
                 modifier = Modifier.fillMaxWidth(),
@@ -1445,7 +1474,7 @@ private val BelowBarSwitcherBottomGap = 8.dp
 /** Height the below-bar switcher adds to the top bar (and so to the content's top inset). */
 internal val ExploreBelowBarSwitcherInset: Dp = BelowBarSwitcherHeight + BelowBarSwitcherBottomGap
 
-internal enum class SegmentedSwitcherPlacement { IN_BAR, BELOW_BAR }
+internal enum class SegmentedSwitcherPlacement { IN_BAR, BELOW_BAR, STRIP }
 
 /**
  * Where the page switcher goes: centred in the bar, or, when the bar is the long search pill (which
@@ -1456,6 +1485,7 @@ internal fun segmentedSwitcherPlacement(
     topBarStyle: TopBarStyle,
 ): SegmentedSwitcherPlacement? = when {
     switcher == null -> null
+    topBarStyle == TopBarStyle.SEARCH_STRIP -> SegmentedSwitcherPlacement.STRIP
     topBarStyle == TopBarStyle.EXPANDED_SEARCH -> SegmentedSwitcherPlacement.BELOW_BAR
     else -> SegmentedSwitcherPlacement.IN_BAR
 }
