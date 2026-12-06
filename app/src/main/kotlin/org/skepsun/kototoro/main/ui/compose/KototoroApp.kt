@@ -1250,17 +1250,6 @@ fun KototoroApp(
                         }
                     }
 
-                    if (shouldShowChrome && !isImmersiveRoute) {
-                        TopChromeGlow(
-                            route = chromeTopLevelKey,
-                            height = topImmersiveHeight + 136.dp,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .graphicsLayer { alpha = chromeAlpha },
-                        )
-                    }
-
                     MainTopChrome(
                         effectiveTopBarOverrideState = effectiveTopBarOverrideState,
                         isLandscapeNavigation = isLandscapeNavigation,
