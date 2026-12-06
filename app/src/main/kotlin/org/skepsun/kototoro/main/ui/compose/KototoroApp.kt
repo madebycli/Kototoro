@@ -631,7 +631,7 @@ fun KototoroApp(
         WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding().roundToPx()
     }
     val topAppBarState = chromeScrollState.topAppBarState
-    val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
+    val topAppBarScrollBehavior = rememberChromeOffsetScrollBehavior(
         state = topAppBarState,
         canScroll = {
             materialTopBarScrollEnabled &&
@@ -986,13 +986,9 @@ fun KototoroApp(
         topBarHeightPx,
         statusBarHeightPx + with(density) { interfaceStyleTokens.mainTopBarHeight.roundToPx() },
     )
-    val maxCollapsePx = (reservedTopBarHeightPx - statusBarHeightPx).coerceAtLeast(0)
-    val contentTopInsetPx = if (shouldReserveChromeInsets) {
-        (reservedTopBarHeightPx + effectiveTopBarOffset).toInt()
-            .coerceIn(maxCollapsePx, reservedTopBarHeightPx)
-    } else {
-        0
-    }
+    // The inset does not follow the bar offset: the chrome is drawn over the content, and a padding
+    // that shrank while the bar collapsed moved the list on top of the finger's own scroll.
+    val contentTopInsetPx = if (shouldReserveChromeInsets) reservedTopBarHeightPx else 0
     val layoutDirection = LocalLayoutDirection.current
     val displayCutoutPadding = WindowInsets.displayCutout.asPaddingValues()
     val displayCutoutStartDp = displayCutoutPadding.calculateStartPadding(layoutDirection)
