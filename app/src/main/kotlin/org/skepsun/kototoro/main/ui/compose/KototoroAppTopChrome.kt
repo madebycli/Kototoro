@@ -211,8 +211,10 @@ internal fun BoxScope.MainTopChrome(
                 modifier = contentModifier,
             )
         }
+        // The search strip draws the tabs itself, on its full-width strip.
+        val isSearchStrip = topBarStyle == TopBarStyle.SEARCH_STRIP
         val shouldShowBottomTabsRail = (reserveCompactTabsRail || topTabsOverrideState != null) &&
-            favoritesTabsPosition == FavoritesTabsPosition.BOTTOM_RAIL
+            favoritesTabsPosition == FavoritesTabsPosition.BOTTOM_RAIL && !isSearchStrip
         if (shouldShowBottomTabsRail) {
             val tokens = LocalInterfaceStyleTokens.current
             val rowHeight = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding() +
@@ -240,7 +242,7 @@ internal fun BoxScope.MainTopChrome(
                     )
                 }
             }
-        } else if (isLayeredSurface) {
+        } else if (isLayeredSurface && !isSearchStrip) {
             LayeredTopBarContainer(modifier = topChromeModifier) { topContent(Modifier) }
         } else {
             topContent(topChromeModifier)

@@ -1301,7 +1301,7 @@ fun KototoroApp(
                         topTabsOverrideState = topTabsOverrideState,
                         topSegmentedSwitcherState = topSegmentedSwitcherState,
                         topFilterRailOverrideState = topFilterRailOverrideState,
-                        topBarStyle = topBarStyle,
+                        topBarStyle = topBarStyle.effectiveForChrome(),
                         favoritesTabsPosition = favoritesTabsPosition,
                         selectedContentType = selectedContentType,
                         enabledContentTypes = enabledContentTypes,

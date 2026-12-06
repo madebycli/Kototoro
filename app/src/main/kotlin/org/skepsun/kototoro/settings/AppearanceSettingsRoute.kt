@@ -938,6 +938,7 @@ private class AppearanceSettingsCoordinator(
             val labelRes = when (style) {
                 TopBarStyle.EXPANDED_SEARCH -> R.string.top_bar_style_expanded_search
                 TopBarStyle.COMPACT -> R.string.top_bar_style_compact
+                TopBarStyle.SEARCH_STRIP -> R.string.top_bar_style_search_strip
             }
             SettingsChoiceOption(value = style, label = context.getString(labelRes))
         }
