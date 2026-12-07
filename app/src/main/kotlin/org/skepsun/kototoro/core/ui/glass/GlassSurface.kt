@@ -256,13 +256,15 @@ fun GlassSurface(
     } else {
         colors.surfaceContainer
     }
-    // Hairline is the standard edge cue for floating chrome — pill controls
-    // and the floating bottom bar — while full-width top bars stay borderless;
-    // the fallback mirrors the liquid path. Over artwork every translucent surface
-    // gets the hairline so its edge stays defined against the image.
+    // Hairline is the iOS edge cue for floating chrome — pill controls and the
+    // floating bottom bar — while full-width top bars stay borderless; the fallback
+    // mirrors the liquid path. Material surfaces are separated by tone and shadow, so
+    // there the 1 dp outline only read as a light rim around back buttons, the dock
+    // handle and the bottom bar (most visibly in dark mode). Over artwork every
+    // translucent surface keeps the hairline so its edge stays defined against the image.
     val fallbackBorder = if (
         !dialogSurface &&
-        (componentRole != GlassComponentRole.TopBar || isArtworkBackground) &&
+        (isArtworkBackground || (isIosStyle && componentRole != GlassComponentRole.TopBar)) &&
         style.borderAlpha > 0f
     ) {
         BorderStroke(1.dp, colors.outlineVariant.copy(alpha = style.borderAlpha))
