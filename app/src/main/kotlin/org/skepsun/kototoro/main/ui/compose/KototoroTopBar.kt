@@ -243,6 +243,8 @@ fun KototoroTopBar(
     topBarStyle: TopBarStyle = TopBarStyle.EXPANDED_SEARCH,
     favoritesTabsPosition: FavoritesTabsPosition = FavoritesTabsPosition.BOTTOM_RAIL,
     verticalBarActions: VerticalBarActionsHost? = null,
+    searchStripOffset: () -> Float = { 0f },
+    onSearchStripCollapseRange: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var isMoreMenuExpanded by rememberSaveable { mutableStateOf(false) }
@@ -782,11 +784,19 @@ fun KototoroTopBar(
     }
 
     val isSearchStrip = topBarStyle.isSearchStrip()
+    var searchStripFieldRowPx by remember { mutableIntStateOf(0) }
+    val statusBarPx = with(LocalDensity.current) { statusBarPadding.calculateTopPadding().roundToPx() }
+    val searchStripRange = if (isSearchStrip) {
+        searchStripCollapseRange(searchStripFieldRowPx, statusBarPx, topBarStyle.isFloatingSearchStrip())
+    } else {
+        0
+    }
+    LaunchedEffect(searchStripRange) { onSearchStripCollapseRange(searchStripRange) }
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .searchStripPlate(topBarStyle.hasSolidTopEdge(), searchStripOffset) { searchStripFieldRowPx }
             .padding(top = statusBarPadding.calculateTopPadding())
-            .searchStripHeaderBackground(topBarStyle.hasSolidTopEdge())
     ) {
         val switcherPlacement = segmentedSwitcherPlacement(segmentedSwitcherState, topBarStyle)
         if (segmentedSwitcherState != null && switcherPlacement == SegmentedSwitcherPlacement.IN_BAR) {
@@ -838,18 +848,25 @@ fun KototoroTopBar(
                 },
             )
         } else if (isSearchStrip) {
+            val isFloatingStrip = topBarStyle.isFloatingSearchStrip()
             SearchStripFieldRow(
                 query = query,
                 onSearchClick = onSearchClick,
-                fieldHeight = topBarControlHeight,
                 iconSize = topBarIconSize,
-                alpha = { collapsedAlpha },
+                alpha = {
+                    collapsedAlpha * if (isFloatingStrip) {
+                        1f
+                    } else {
+                        searchStripFieldAlpha(searchStripOffset(), searchStripFieldRowPx)
+                    }
+                },
+                offset = searchStripOffset,
                 downFocus = contentDownFocus,
-                hasStrip = segmentedSwitcherState != null || compactTabsState != null || filterRailState != null,
-                floating = topBarStyle.isFloatingSearchStrip(),
+                floating = isFloatingStrip,
+                onHeightChanged = { searchStripFieldRowPx = it },
                 actions = if (verticalBarActions == null) {
                     {
-                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides topBarControlHeight) {
+                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 48.dp) {
                             actionButtons(Int.MAX_VALUE)
                         }
                     }
@@ -1021,6 +1038,8 @@ fun KototoroTopBar(
                 filterRail = filterRailState,
                 floating = topBarStyle.isFloatingSearchStrip(),
                 alpha = { collapsedAlpha },
+                offset = searchStripOffset,
+                fieldRowHeightPx = { searchStripFieldRowPx },
             )
         }
         filterRailState?.takeUnless { isSearchStrip }?.let { state ->

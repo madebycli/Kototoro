@@ -123,7 +123,10 @@ internal fun BoxScope.MainTopChrome(
     supportsSourceHealthToggle: Boolean = false,
     topBarStyle: TopBarStyle = TopBarStyle.EXPANDED_SEARCH,
     favoritesTabsPosition: FavoritesTabsPosition = FavoritesTabsPosition.BOTTOM_RAIL,
+    onSearchStripCollapseRange: (Int) -> Unit = {},
 ) {
+    // The search strip moves its own parts (the field leaves, the tabs stop), not the whole chrome.
+    val isSearchStripChrome = topBarStyle.isSearchStrip()
     val topChromeModifier = Modifier
         .align(if (isLandscapeNavigation) Alignment.TopStart else Alignment.TopCenter)
         .then(if (isLandscapeNavigation) Modifier.fillMaxWidth() else Modifier)
@@ -135,7 +138,7 @@ internal fun BoxScope.MainTopChrome(
             },
         )
         .navigationEdgePadding(navigationInsetEdge, visibleStartInsetDp)
-        .offset { androidx.compose.ui.unit.IntOffset(0, effectiveTopBarOffset.toInt()) }
+        .offset { androidx.compose.ui.unit.IntOffset(0, if (isSearchStripChrome) 0 else effectiveTopBarOffset.toInt()) }
         .onFocusChanged { focusState -> onChromeFocusChanged(focusState.hasFocus) }
         .graphicsLayer { alpha = chromeAlpha }
         .onGloballyPositioned { coords -> onTopBarHeightMeasured(coords.size.height) }
@@ -208,6 +211,8 @@ internal fun BoxScope.MainTopChrome(
                 favoritesTabsPosition = favoritesTabsPosition,
                 displayOptionsExtraContent = displayOptionsExtraContent,
                 supportsSourceHealthToggle = supportsSourceHealthToggle,
+                searchStripOffset = { effectiveTopBarOffset },
+                onSearchStripCollapseRange = onSearchStripCollapseRange,
                 modifier = contentModifier,
             )
         }
@@ -246,9 +251,6 @@ internal fun BoxScope.MainTopChrome(
             LayeredTopBarContainer(modifier = topChromeModifier) { topContent(Modifier) }
         } else {
             topContent(topChromeModifier)
-        }
-        if (topBarStyle.hasSolidTopEdge()) {
-            SearchStripStatusBand(alpha = { chromeAlpha }, modifier = Modifier.align(Alignment.TopCenter))
         }
     }
 }

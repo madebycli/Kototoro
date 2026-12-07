@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.skepsun.kototoro.R
 import org.skepsun.kototoro.core.prefs.GlassBlurQuality
+import org.skepsun.kototoro.main.ui.compose.drawsOwnFavoritesTabs
 import org.skepsun.kototoro.core.prefs.AppSettings
 import org.skepsun.kototoro.core.prefs.AppFontPreset
 import org.skepsun.kototoro.core.prefs.BackgroundArtworkSource
@@ -1003,7 +1004,8 @@ fun AppearanceSettingsScreen(
                         onValueChange = onTopBarStyleChange,
                     )
                 }
-                item {
+                // The search strip always puts the tabs on its own strip, so the position has no effect there.
+                if (!state.topBarStyle.drawsOwnFavoritesTabs(state.interfaceStyle)) item {
                     SettingsChoicePreference(
                         title = stringResource(R.string.favorites_tabs_position),
                         iconRes = R.drawable.ic_bookmark,

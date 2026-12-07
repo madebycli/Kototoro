@@ -207,6 +207,8 @@ private class SpaceChromeScrollState {
         initialContentOffset = 0f,
     )
     val topBarHeightPx = mutableIntStateOf(0)
+    /** How far the search strip's chrome scrolls away (its field row), 0 for the other styles. */
+    val searchStripCollapseRangePx = mutableIntStateOf(0)
     val bottomNavOffset = mutableFloatStateOf(0f)
     val totalContentScrollOffset = mutableFloatStateOf(0f)
     val offsetDestinationRoute = mutableStateOf<String?>(null)
@@ -639,6 +641,13 @@ fun KototoroApp(
                 !isLandscapeRailInteracting &&
                 !isNavBarPinned
         },
+        openAfterRest = {
+            chromeScrollState.searchStripCollapseRangePx.intValue.takeIf { it > 0 }?.let { range ->
+                // The whole app bar: the status bar strip and the field row (the floating range has both).
+                val appBarHeight = if (topBarStyle == TopBarStyle.SEARCH_STRIP_FLOATING) range else range + statusBarHeightPx
+                ChromeOpenAfterRest { appBarHeight.toFloat() }
+            }
+        },
     )
     val nestedScrollConnection = remember(
         isNavBarPinned,
@@ -936,8 +945,12 @@ fun KototoroApp(
         !isDetailsChromeTransitionPending &&
         topTabsOverrideState != null &&
         isChromeVisible
+    // The search strip fades only its field (on its own); the tabs and the header stay.
+    val isSearchStripChrome = topBarStyle.effectiveForChrome().isSearchStrip()
     val effectiveChromeAlphaTarget = if (shouldKeepTabsVisible || shouldRevealChromeForFocus) {
         1f
+    } else if (isSearchStripChrome) {
+        if (isChromeVisible) 1f else 0f
     } else {
         scrollAlpha
     }
@@ -1307,6 +1320,9 @@ fun KototoroApp(
                         topFilterRailOverrideState = topFilterRailOverrideState,
                         topBarStyle = topBarStyle.effectiveForChrome(),
                         favoritesTabsPosition = favoritesTabsPosition,
+                        onSearchStripCollapseRange = { range ->
+                            chromeScrollState.searchStripCollapseRangePx.intValue = range
+                        },
                         selectedContentType = selectedContentType,
                         enabledContentTypes = enabledContentTypes,
                         isContentTypeFilterVisible = effectiveContentTypeFilterVisible,
@@ -2002,8 +2018,11 @@ private fun KototoroAppChromeEffects(
             bottomNavOffset = 0f
         }
     }
-    LaunchedEffect(topBarHeightPx, topAppBarState) {
-        topAppBarState.heightOffsetLimit = -topBarHeightPx.toFloat()
+    val searchStripCollapseRangePx by chromeScrollState.searchStripCollapseRangePx
+    LaunchedEffect(topBarHeightPx, searchStripCollapseRangePx, topAppBarState) {
+        val range = searchStripCollapseRangePx.takeIf { it > 0 } ?: topBarHeightPx
+        topAppBarState.heightOffsetLimit = -range.toFloat()
+        topAppBarState.heightOffset = clampChromeOffset(topAppBarState.heightOffset, topAppBarState.heightOffsetLimit)
     }
     LaunchedEffect(currentDestinationRoute) {
         if (isDetailsRoute) {

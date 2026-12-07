@@ -6,6 +6,7 @@ import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarState
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.delay
 
 /**
  * Moves the main top chrome with the scroll without ever taking the scroll away from the content.
@@ -33,9 +35,14 @@ internal class ChromeOffsetScrollConnection(
     private val state: TopAppBarState,
     private val canScroll: () -> Boolean,
     private val snapAnimationSpec: AnimationSpec<Float>? = spring(stiffness = Spring.StiffnessMediumLow),
+    private val openAfterRest: () -> ChromeOpenAfterRest? = { null },
 ) : NestedScrollConnection {
 
+    /** Bumped by every dragged scroll, so a settle that is waiting or running gives way to the finger. */
+    private var dragGeneration = 0
+
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (source == NestedScrollSource.UserInput) dragGeneration++
         if (available.y != 0f && canScroll()) {
             state.heightOffset = clampChromeOffset(state.heightOffset + available.y, state.heightOffsetLimit)
         }
@@ -43,15 +50,68 @@ internal class ChromeOffsetScrollConnection(
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        val spec = snapAnimationSpec ?: return Velocity.Zero
         if (!canScroll()) return Velocity.Zero
+        openAfterRest()?.let { policy ->
+            settleOpen(policy)
+            return Velocity.Zero
+        }
+        val spec = snapAnimationSpec ?: return Velocity.Zero
         val target = chromeSettleTarget(state.heightOffset, state.heightOffsetLimit) ?: return Velocity.Zero
         AnimationState(initialValue = state.heightOffset).animateTo(target, animationSpec = spec) {
             state.heightOffset = clampChromeOffset(value, state.heightOffsetLimit)
         }
         return Velocity.Zero
     }
+
+    /** See [ChromeOpenAfterRest]: once the bar has rested, a partly shown bar slides fully open. */
+    private suspend fun settleOpen(policy: ChromeOpenAfterRest) {
+        val generation = dragGeneration
+        delay(ChromeOpenAfterRest.REST_MILLIS)
+        if (generation != dragGeneration || !canScroll()) return
+        val offset = state.heightOffset
+        if (offset >= 0f || offset <= state.heightOffsetLimit) return
+        val durationMillis = appBarOffsetAnimationMillis(distance = -offset, appBarHeight = policy.appBarHeight())
+        AnimationState(initialValue = offset).animateTo(
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = durationMillis, easing = MaterialDecelerateEasing),
+        ) {
+            if (generation != dragGeneration) {
+                cancelAnimation()
+            } else {
+                state.heightOffset = clampChromeOffset(value, state.heightOffsetLimit)
+            }
+        }
+    }
 }
+
+/**
+ * The docked app bar of Material Components as Clio drives it: once no finger is on the screen and
+ * the bar has rested for [REST_MILLIS], a bar that is only partly shown slides fully open (it never
+ * snaps shut); a fully shown or fully hidden bar stays. The slide is AppBarLayout's own offset
+ * animation, see [appBarOffsetAnimationMillis]. [appBarHeight] is the height of the whole app bar
+ * (status bar strip and search field), which that animation measures its distance against.
+ */
+internal class ChromeOpenAfterRest(val appBarHeight: () -> Float) {
+    companion object {
+        /** Longer than a frame of a fling, so a bar still moving is waited for. */
+        const val REST_MILLIS = 80L
+    }
+}
+
+/**
+ * AppBarLayout.BaseBehavior.animateOffsetTo without a velocity (Material Components 1.14, read from
+ * its bytecode): `(distance / appBarHeight + 1) * 150` ms, at most 600 ms.
+ */
+internal fun appBarOffsetAnimationMillis(distance: Float, appBarHeight: Float): Int {
+    if (appBarHeight <= 0f) return AppBarMaxOffsetAnimationMillis
+    val millis = ((kotlin.math.abs(distance) / appBarHeight + 1f) * 150f).toInt()
+    return millis.coerceAtMost(AppBarMaxOffsetAnimationMillis)
+}
+
+private const val AppBarMaxOffsetAnimationMillis = 600
+
+/** android.view.animation.DecelerateInterpolator with its default factor of 1, AppBarLayout's offset easing. */
+internal val MaterialDecelerateEasing = androidx.compose.animation.core.Easing { t -> 1f - (1f - t) * (1f - t) }
 
 /**
  * Drop-in for `TopAppBarDefaults.enterAlwaysScrollBehavior` with the same state and `canScroll`
@@ -63,12 +123,18 @@ internal class ChromeOffsetScrollConnection(
 internal fun rememberChromeOffsetScrollBehavior(
     state: TopAppBarState,
     canScroll: () -> Boolean,
+    openAfterRest: () -> ChromeOpenAfterRest? = { null },
 ): TopAppBarScrollBehavior {
     val currentCanScroll by rememberUpdatedState(canScroll)
+    val currentOpenAfterRest by rememberUpdatedState(openAfterRest)
     return remember(state) {
         ChromeOffsetScrollBehavior(
             state = state,
-            nestedScrollConnection = ChromeOffsetScrollConnection(state, canScroll = { currentCanScroll() }),
+            nestedScrollConnection = ChromeOffsetScrollConnection(
+                state,
+                canScroll = { currentCanScroll() },
+                openAfterRest = { currentOpenAfterRest() },
+            ),
         )
     }
 }

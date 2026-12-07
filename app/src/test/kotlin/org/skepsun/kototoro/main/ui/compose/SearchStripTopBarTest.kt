@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import androidx.compose.ui.unit.dp
+import org.skepsun.kototoro.core.prefs.InterfaceStyle
 import org.skepsun.kototoro.core.prefs.TopBarStyle
+import kotlin.math.roundToInt
 
 class SearchStripTopBarTest {
 
@@ -53,10 +55,49 @@ class SearchStripTopBarTest {
     }
 
     @Test
-    fun `field row drops the bar bottom margin only above a strip`() {
-        assertEquals(64.dp, searchStripFieldRowHeight(64.dp, 44.dp, hasStrip = false))
-        // 10 dp above the field, none under it: the strip's touch area starts at the field.
-        assertEquals(54.dp, searchStripFieldRowHeight(64.dp, 44.dp, hasStrip = true))
+    fun `field row is the material search bar with its default margins`() {
+        assertEquals(88.dp, searchStripFieldRowHeight())
+    }
+
+    @Test
+    fun `classic strip collapses the field row and the floating one the status bar as well`() {
+        assertEquals(231, searchStripCollapseRange(231, 128, floating = false))
+        assertEquals(359, searchStripCollapseRange(231, 128, floating = true))
+    }
+
+    @Test
+    fun `tabs follow the field and stop once it has gone`() {
+        assertEquals(-100f, searchStripRailsOffset(-100f, 231))
+        assertEquals(-231f, searchStripRailsOffset(-359f, 231))
+    }
+
+    @Test
+    fun `classic field fades out over the first half of its way`() {
+        assertEquals(1f, searchStripFieldAlpha(0f, 200))
+        assertEquals(0.5f, searchStripFieldAlpha(-50f, 200))
+        assertEquals(0f, searchStripFieldAlpha(-100f, 200))
+        assertEquals(0f, searchStripFieldAlpha(-200f, 200))
+    }
+
+    @Test
+    fun `selected tab switches at half the swipe`() {
+        assertEquals(0, selectedTabForPosition(0.49f))
+        assertEquals(1, selectedTabForPosition(0.51f))
+    }
+
+    @Test
+    fun `elastic indicator leads with the edge in the direction of travel`() {
+        val (left, right) = elasticIndicator(0f, 100f, 200f, 300f, 0.5f)
+        // Moving right: the right edge (decelerating curve) is ahead of the left one.
+        assertEquals(true, right - 100f > left)
+        assertEquals(200f to 300f, elasticIndicator(0f, 100f, 200f, 300f, 1f).let { it.first.roundToInt().toFloat() to it.second.roundToInt().toFloat() })
+    }
+
+    @Test
+    fun `tabs position setting is hidden only where the strip is drawn`() {
+        assertEquals(true, TopBarStyle.SEARCH_STRIP.drawsOwnFavoritesTabs(InterfaceStyle.MATERIAL_3_EXPRESSIVE))
+        assertEquals(false, TopBarStyle.SEARCH_STRIP.drawsOwnFavoritesTabs(InterfaceStyle.IOS))
+        assertEquals(false, TopBarStyle.EXPANDED_SEARCH.drawsOwnFavoritesTabs(InterfaceStyle.MATERIAL_3_EXPRESSIVE))
     }
 
     @Test
