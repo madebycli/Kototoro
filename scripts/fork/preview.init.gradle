@@ -1,0 +1,13 @@
+// Fork preview build: ./gradlew --init-script scripts/fork/preview.init.gradle :app:assembleBenchmark
+// The existing benchmark build type (release config, R8, debug signing) gets its own application id
+// and label, so a performance preview installs beside a normal Kototoro. app/build.gradle stays as upstream.
+allprojects { p ->
+    if (p.path != ':app') return
+    p.afterEvaluate {
+        def android = p.extensions.getByName('android')
+        def bt = android.buildTypes.findByName('benchmark')
+        if (bt == null) return
+        bt.applicationIdSuffix = '.preview'
+        android.sourceSets.benchmark.res.srcDirs += p.rootProject.file('scripts/fork/preview-res')
+    }
+}
