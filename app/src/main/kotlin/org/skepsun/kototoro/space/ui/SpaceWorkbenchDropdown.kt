@@ -46,12 +46,16 @@ import org.skepsun.kototoro.R
 import org.skepsun.kototoro.core.ui.glass.GlassComponentRole
 import org.skepsun.kototoro.core.ui.glass.GlassDefaults
 import org.skepsun.kototoro.core.ui.glass.GlassSurface
+import org.skepsun.kototoro.main.ui.compose.SearchBarHeight
+import org.skepsun.kototoro.main.ui.compose.SearchBarMarginVertical
 import org.skepsun.kototoro.space.domain.SpaceContext
 import org.skepsun.kototoro.space.domain.SpaceId
 
-/** Space between the panel and the screen's sides; the top keeps more room so the panel reads as dropped. */
+/** Space between the panel and the screen's sides. */
 internal val WorkbenchDropdownSideMargin = 16.dp
-internal val WorkbenchDropdownTopMargin = 24.dp
+
+/** The panel opens just under the search field, so the field and its workbench button stay in view. */
+internal val WorkbenchDropdownTopMargin = SearchBarMarginVertical + SearchBarHeight + 8.dp
 internal val WorkbenchDropdownBottomMargin = 24.dp
 
 private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)

@@ -677,7 +677,8 @@ fun KototoroApp(
     val dockFollowsContent = rememberUpdatedState(
         chromeScrollBehavior == ChromeScrollBehavior.CLIO && !isNavBarPinned && !isLandscapeNavigation,
     )
-    val dockAppBarHeightPx = rememberUpdatedState(mainAppBarHeightPx())
+    // The dock's pace is its height over the whole measured top chrome, tabs included, as with AppBarLayout.
+    val dockAppBarHeightPx = rememberUpdatedState(chromeScrollState.topBarHeightPx.intValue)
     val dockScrollConnection = remember {
         DockScrollConnection(
             offset = { bottomNavOffset },
