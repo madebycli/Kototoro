@@ -145,6 +145,7 @@ import org.skepsun.kototoro.core.ui.theme.LocalChromeScrollOverlap
 import org.skepsun.kototoro.core.ui.compose.ChromeScrollCoupling
 import org.skepsun.kototoro.core.prefs.ChromeScrollBehavior
 import org.skepsun.kototoro.core.prefs.observeChromeScrollBehavior
+import org.skepsun.kototoro.space.ui.SpaceWorkbenchDropdown
 import org.skepsun.kototoro.core.ui.compose.LocalChromeScrollCoupling
 import org.skepsun.kototoro.core.ui.adaptive.LocalUiPresentationConfig
 import org.skepsun.kototoro.core.ui.theme.MotionStyle
@@ -1700,8 +1701,17 @@ fun KototoroApp(
                 val isSidekickOnRight = (isTabletVerticalBar && !isTabletNavBarOnLeft) ||
                     sidekickPosition == SpaceSwitcherPosition.TOP_RIGHT ||
                     sidekickPosition == SpaceSwitcherPosition.CENTER_RIGHT
+                // The search strip's workbench button opens the workbench as a panel dropped from the top.
+                if (isSearchStripWorkbenchShown) {
+                    SpaceWorkbenchDropdown(
+                        state = spaceUiState,
+                        onAction = onSpaceAction,
+                        resumeItems = spaceResumeUiState.items,
+                        onResume = onSpaceResume,
+                    )
+                }
                 SpaceSidekick(
-                    state = spaceUiState,
+                    state = if (isSearchStripWorkbenchShown) spaceUiState.copy(switcherVisible = false) else spaceUiState,
                     onAction = onSpaceAction,
                     resumeItems = spaceResumeUiState.items,
                     onResume = onSpaceResume,
@@ -1715,6 +1725,8 @@ fun KototoroApp(
                     // handle outranks it with zIndex 20), so it would cover and steal taps from the
                     // search button; there is nothing to switch spaces for while typing anyway.
                     visible = spaceUiState.switcherEnabled &&
+                        // The search strip carries the workbench in its field: no edge handle with it.
+                        !isSearchStripChrome &&
                         !isSearchStripWorkbenchShown &&
                         !(isTabletVerticalBar && shouldShowChrome) &&
                         !isSearchOverlayMounted &&

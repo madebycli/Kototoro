@@ -34,15 +34,17 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | Upstream-Datei | Hook |
 |---|---|
 | `core/prefs/TopBarStyle.kt` | Einträge `SEARCH_STRIP`, `SEARCH_STRIP_FLOATING` |
-| `main/ui/compose/KototoroApp.kt` | Scroll-Verhalten der Leiste (`rememberChromeOffsetScrollBehavior`), Einklapp-Range, `ChromeScrollCoupling`, Workbench-Button statt Rand-Griff, `DockScrollConnection` und Überspringen der alten Dock-Logik im Modus `CLIO` |
+| `main/ui/compose/KototoroApp.kt` | Scroll-Verhalten der Leiste (`rememberChromeOffsetScrollBehavior`), Einklapp-Range, `ChromeScrollCoupling`, Workbench-Button und -Dropdown statt Rand-Griff und Seitenschublade, `DockScrollConnection` und Überspringen der alten Dock-Logik im Modus `CLIO` |
 | `main/ui/compose/KototoroAppTopChrome.kt` | Durchreichen von Strip-Offset/Range/Workbench-Button |
 | `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails` |
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
+| `space/ui/SpaceSwitcher.kt` | `SpaceSidekickCardContent`, `rememberSidekickCoverRequest` `internal` statt `private` (für das Dropdown) |
+| `settings/compose/SpacesSettingsScreen.kt` | Griff-Position im Search-Strip ausgeblendet (`switcherHandleShown`) |
 | `core/ui/compose/KototoroLoadingIndicator.kt` | Pull-to-Refresh: Indikator-Position, Halten der Leiste |
 | `core/ui/glass/GlassSurface.kt` | kein Hairline-Rand im Material-Stil |
 | `details/domain/DetailsLoadUseCase.kt`, `core-ui/.../ExpandableDescriptionText.kt`, `core-ui/.../markdown/MarkdownBlocks.kt` | Markdown in Beschreibungen |
 
-Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchStripWorkbenchButton.kt`,
+Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchStripWorkbenchButton.kt`, `space/ui/SpaceWorkbenchDropdown.kt`,
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,

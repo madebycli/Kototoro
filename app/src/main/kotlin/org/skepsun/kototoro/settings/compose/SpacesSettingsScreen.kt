@@ -65,6 +65,8 @@ import org.skepsun.kototoro.core.jsonsource.SourceType
 import org.skepsun.kototoro.core.model.titleResId
 import org.skepsun.kototoro.core.prefs.AppSettings
 import org.skepsun.kototoro.core.prefs.SpaceSwitcherPosition
+import org.skepsun.kototoro.main.ui.compose.effectiveForChrome
+import org.skepsun.kototoro.main.ui.compose.isSearchStrip
 import org.skepsun.kototoro.core.prefs.observeAsState
 import org.skepsun.kototoro.core.ui.adaptive.LocalUiPresentationConfig
 import org.skepsun.kototoro.core.ui.adaptive.rememberTvFieldExit
@@ -85,6 +87,8 @@ import org.skepsun.kototoro.space.domain.primarySpaceKind
 data class SpacesSettingsUiState(
     val spacesEnabled: Boolean,
     val switcherPosition: SpaceSwitcherPosition,
+    /** False with the search strip: its workbench button replaces the edge handle, so it has no position. */
+    val switcherHandleShown: Boolean = true,
 )
 
 @Composable
@@ -102,6 +106,8 @@ fun SpacesSettingsRoute(
         switcherPosition = settings.observeAsState(AppSettings.KEY_SPACE_SWITCHER_POSITION) {
             spaceSwitcherPosition
         }.value,
+        switcherHandleShown = !settings.observeAsState(AppSettings.KEY_TOP_BAR_STYLE) { topBarStyle }.value
+            .effectiveForChrome().isSearchStrip(),
     )
     SpacesSettingsScreen(
         state = state,
@@ -170,7 +176,7 @@ fun SpacesSettingsScreen(
                             onCheckedChange = onSpacesEnabledChange,
                         )
                     }
-                    item {
+                    if (state.switcherHandleShown) item {
                         SettingsChoicePreference(
                             title = stringResource(R.string.space_switcher_position),
                             iconRes = R.drawable.ic_pin,

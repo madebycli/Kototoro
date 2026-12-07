@@ -551,7 +551,7 @@ private fun SpaceSidekickPanel(
 }
 
 @Composable
-private fun SpaceSidekickCardContent(
+internal fun SpaceSidekickCardContent(
     context: SpaceContext,
     selected: Boolean,
     enabled: Boolean,
@@ -660,7 +660,7 @@ private fun SpaceSidekickCardContent(
 }
 
 @Composable
-private fun rememberSidekickCoverRequest(resumeItem: SpaceResumeItem?): ImageRequest? {
+internal fun rememberSidekickCoverRequest(resumeItem: SpaceResumeItem?): ImageRequest? {
     val localContext = LocalContext.current
     val content = resumeItem?.content
     val coverUrl = content?.coverUrl?.takeIf { it.isNotBlank() }
