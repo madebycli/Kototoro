@@ -58,4 +58,36 @@ class SearchStripTopBarTest {
         // 10 dp above the field, none under it: the strip's touch area starts at the field.
         assertEquals(54.dp, searchStripFieldRowHeight(64.dp, 44.dp, hasStrip = true))
     }
+
+    @Test
+    fun `only the search strip ends the chrome in a hard edge`() {
+        assertEquals(true, TopBarStyle.SEARCH_STRIP.hasSolidTopEdge())
+        assertEquals(false, TopBarStyle.EXPANDED_SEARCH.hasSolidTopEdge())
+        assertEquals(false, TopBarStyle.COMPACT.hasSolidTopEdge())
+    }
+
+    @Test
+    fun `floating search strip falls back like the classic one and keeps the soft edge`() {
+        assertEquals(
+            TopBarStyle.SEARCH_STRIP_FLOATING,
+            effectiveTopBarStyle(TopBarStyle.SEARCH_STRIP_FLOATING, isIosStyle = false, isTv = false),
+        )
+        assertEquals(
+            TopBarStyle.EXPANDED_SEARCH,
+            effectiveTopBarStyle(TopBarStyle.SEARCH_STRIP_FLOATING, isIosStyle = true, isTv = false),
+        )
+        assertEquals(true, TopBarStyle.SEARCH_STRIP_FLOATING.isSearchStrip())
+        assertEquals(true, TopBarStyle.SEARCH_STRIP_FLOATING.isFloatingSearchStrip())
+        assertEquals(false, TopBarStyle.SEARCH_STRIP.isFloatingSearchStrip())
+        assertEquals(false, TopBarStyle.SEARCH_STRIP_FLOATING.hasSolidTopEdge())
+        val switcher = TopBarSegmentedSwitcherState(
+            items = listOf(TopBarSegmentedSwitcherItem("a", "A")),
+            selectedItemId = "a",
+            onItemSelected = {},
+        )
+        assertEquals(
+            SegmentedSwitcherPlacement.STRIP,
+            segmentedSwitcherPlacement(switcher, TopBarStyle.SEARCH_STRIP_FLOATING),
+        )
+    }
 }

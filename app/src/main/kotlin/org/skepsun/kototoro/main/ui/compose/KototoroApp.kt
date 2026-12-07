@@ -1148,7 +1148,8 @@ fun KototoroApp(
                 if (shouldShowChrome || isChromeVisible || chromeAlpha > 0f) {
                     if (!isImmersiveRoute) {
                         val glassPrefs = LocalGlassPrefs.current
-                        val isTopImmersiveEdge = glassPrefs?.isTopImmersiveEdgeEnabled ?: true
+                        val isTopImmersiveEdge = (glassPrefs?.isTopImmersiveEdgeEnabled ?: true) &&
+                            !topBarStyle.effectiveForChrome().hasSolidTopEdge()
                         val isBottomImmersiveEdge = glassPrefs?.isBottomImmersiveEdgeEnabled ?: false
                         val edgeBackdrop = LocalImmersiveEdgeBackdrop.current
                         val edgeBlurRadius = if (edgeBackdrop != null) immersiveEdgeBlurRadius() else 0.dp

@@ -9,4 +9,7 @@ enum class TopBarStyle {
 
     /** Full-width search field with the page actions inside it, over a strip for tabs and filters. */
     SEARCH_STRIP,
+
+    /** [SEARCH_STRIP] without the header surface: field and rails float over the content. */
+    SEARCH_STRIP_FLOATING,
 }

@@ -4,6 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,7 +60,13 @@ import org.skepsun.kototoro.core.ui.topbar.TopBarTabsRail
  * fall back to [TopBarStyle.EXPANDED_SEARCH].
  */
 internal fun effectiveTopBarStyle(style: TopBarStyle, isIosStyle: Boolean, isTv: Boolean): TopBarStyle =
-    if (style == TopBarStyle.SEARCH_STRIP && (isIosStyle || isTv)) TopBarStyle.EXPANDED_SEARCH else style
+    if (style.isSearchStrip() && (isIosStyle || isTv)) TopBarStyle.EXPANDED_SEARCH else style
+
+/** Both search strip variants: the classic one on a solid header and the floating one. */
+internal fun TopBarStyle.isSearchStrip(): Boolean =
+    this == TopBarStyle.SEARCH_STRIP || this == TopBarStyle.SEARCH_STRIP_FLOATING
+
+internal fun TopBarStyle.isFloatingSearchStrip(): Boolean = this == TopBarStyle.SEARCH_STRIP_FLOATING
 
 @Composable
 internal fun TopBarStyle.effectiveForChrome(): TopBarStyle = effectiveTopBarStyle(
@@ -64,15 +75,52 @@ internal fun TopBarStyle.effectiveForChrome(): TopBarStyle = effectiveTopBarStyl
     isTv = LocalUiPresentationConfig.current.isTv,
 )
 
-/** The continuous surface behind the whole header (status bar, field and strip). */
+/**
+ * The surface behind the header below the status bar (field and strip). The status bar area is
+ * [SearchStripStatusBand]'s, so the two never stack their (possibly translucent) colours.
+ */
 @Composable
 internal fun Modifier.searchStripHeaderBackground(enabled: Boolean): Modifier =
     if (enabled) background(MaterialTheme.colorScheme.surface) else this
 
-/** The strip draws its own continuous background, so its rails get no capsule of their own. */
+/**
+ * True when the top chrome ends in a hard edge: the classic search strip draws a solid header and a
+ * fixed status bar band, so the soft top immersive edge (blur and gradient) would only blur the
+ * content right under that edge. The floating variant keeps the soft edge like the other styles.
+ */
+internal fun TopBarStyle.hasSolidTopEdge(): Boolean = this == TopBarStyle.SEARCH_STRIP
+
+/**
+ * A fixed band over the status bar and the camera cutout in the header's colour. It does not move
+ * with the bar: the header and the content slide up under it, so nothing scrolls into the notch and
+ * the band's bottom is a hard edge.
+ */
+@Composable
+internal fun SearchStripStatusBand(alpha: () -> Float, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars.union(WindowInsets.displayCutout))
+            .graphicsLayer { this.alpha = alpha() }
+            .background(MaterialTheme.colorScheme.surface),
+    )
+}
+
+/** The classic strip draws its own continuous background, so its rails get no capsule of their own. */
 private val StripRailSurface: RailSurface = {}
 
+/** Floating, each rail is a capsule of its own, like the field above it. */
+private val FloatingRailSurface: RailSurface = { capsuleModifier ->
+    Surface(
+        shape = Capsule(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = FloatingShadowElevation,
+        modifier = capsuleModifier,
+    ) {}
+}
+
 private val SearchFieldEndPadding = 4.dp
+private val FloatingShadowElevation = 3.dp
 
 /**
  * Height of the field row. On its own it is the regular bar height with the field centred. With a
@@ -96,24 +144,28 @@ internal fun SearchStripFieldRow(
     alpha: () -> Float,
     downFocus: FocusRequester?,
     hasStrip: Boolean,
+    floating: Boolean,
     actions: (@Composable RowScope.() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val tokens = LocalInterfaceStyleTokens.current
+    // Floating, the rails below are capsules of their own and keep the bar's margin between them.
+    val isTight = hasStrip && !floating
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(searchStripFieldRowHeight(tokens.mainTopBarHeight, fieldHeight, hasStrip))
+            .height(searchStripFieldRowHeight(tokens.mainTopBarHeight, fieldHeight, isTight))
             .padding(horizontal = CompactTopBarHorizontalPadding)
             .graphicsLayer { this.alpha = alpha() },
         // In the shorter row the field sits at its bottom, which keeps the same 10 dp to the status
         // bar as the centred field of the full-height row.
-        contentAlignment = if (hasStrip) Alignment.BottomCenter else Alignment.Center,
+        contentAlignment = if (isTight) Alignment.BottomCenter else Alignment.Center,
     ) {
         Surface(
             shape = Capsule(),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            shadowElevation = if (floating) FloatingShadowElevation else 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(fieldHeight),
@@ -149,10 +201,12 @@ internal fun SearchStripRails(
     switcher: TopBarSegmentedSwitcherState?,
     tabs: CompactTabsTopBarOverrideState?,
     filterRail: CompactFilterRailOverrideState?,
+    floating: Boolean,
     alpha: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     if (switcher == null && tabs == null && filterRail == null) return
+    val railSurface = if (floating) FloatingRailSurface else StripRailSurface
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -167,7 +221,7 @@ internal fun SearchStripRails(
                 items = items,
                 selectedItemId = selectedIndex.toLong(),
                 onItemSelected = { index -> switcher.items.getOrNull(index.toInt())?.let { switcher.onItemSelected(it.id) } },
-                surface = StripRailSurface,
+                surface = railSurface,
                 modifier = Modifier.fillMaxWidth(),
                 horizontalPadding = CompactTopBarHorizontalPadding,
                 pagePosition = switcher.selectionPosition,
@@ -178,7 +232,7 @@ internal fun SearchStripRails(
                 items = tabs.items,
                 selectedItemId = tabs.selectedItemId,
                 onItemSelected = tabs.onItemSelected,
-                surface = StripRailSurface,
+                surface = railSurface,
                 modifier = Modifier.fillMaxWidth(),
                 horizontalPadding = CompactTopBarHorizontalPadding,
                 pagePosition = tabs.pagePosition,
@@ -192,7 +246,7 @@ internal fun SearchStripRails(
                 title = { it.title },
                 isSelected = { it.isSelected },
                 onClick = { it.onClick() },
-                surface = StripRailSurface,
+                surface = railSurface,
                 modifier = Modifier.fillMaxWidth(),
                 leading = { item, loadEnabled ->
                     item.source?.let { source ->

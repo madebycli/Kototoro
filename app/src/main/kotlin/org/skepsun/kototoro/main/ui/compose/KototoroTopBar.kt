@@ -781,12 +781,12 @@ fun KototoroTopBar(
         }
     }
 
-    val isSearchStrip = topBarStyle == TopBarStyle.SEARCH_STRIP
+    val isSearchStrip = topBarStyle.isSearchStrip()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .searchStripHeaderBackground(isSearchStrip)
             .padding(top = statusBarPadding.calculateTopPadding())
+            .searchStripHeaderBackground(topBarStyle.hasSolidTopEdge())
     ) {
         val switcherPlacement = segmentedSwitcherPlacement(segmentedSwitcherState, topBarStyle)
         if (segmentedSwitcherState != null && switcherPlacement == SegmentedSwitcherPlacement.IN_BAR) {
@@ -846,6 +846,7 @@ fun KototoroTopBar(
                 alpha = { collapsedAlpha },
                 downFocus = contentDownFocus,
                 hasStrip = segmentedSwitcherState != null || compactTabsState != null || filterRailState != null,
+                floating = topBarStyle.isFloatingSearchStrip(),
                 actions = if (verticalBarActions == null) {
                     {
                         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides topBarControlHeight) {
@@ -1018,6 +1019,7 @@ fun KototoroTopBar(
                 switcher = segmentedSwitcherState,
                 tabs = compactTabsState,
                 filterRail = filterRailState,
+                floating = topBarStyle.isFloatingSearchStrip(),
                 alpha = { collapsedAlpha },
             )
         }
@@ -1485,7 +1487,7 @@ internal fun segmentedSwitcherPlacement(
     topBarStyle: TopBarStyle,
 ): SegmentedSwitcherPlacement? = when {
     switcher == null -> null
-    topBarStyle == TopBarStyle.SEARCH_STRIP -> SegmentedSwitcherPlacement.STRIP
+    topBarStyle.isSearchStrip() -> SegmentedSwitcherPlacement.STRIP
     topBarStyle == TopBarStyle.EXPANDED_SEARCH -> SegmentedSwitcherPlacement.BELOW_BAR
     else -> SegmentedSwitcherPlacement.IN_BAR
 }

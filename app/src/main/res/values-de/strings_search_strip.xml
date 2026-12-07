@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="top_bar_style_search_strip">Suchfeld mit Tab-Leiste</string>
+    <string name="top_bar_style_search_strip_floating">Suchfeld mit Tab-Leiste (schwebend)</string>
 </resources>
