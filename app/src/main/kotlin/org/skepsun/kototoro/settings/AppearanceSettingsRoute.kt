@@ -939,6 +939,7 @@ private class AppearanceSettingsCoordinator(
                 TopBarStyle.EXPANDED_SEARCH -> R.string.top_bar_style_expanded_search
                 TopBarStyle.COMPACT -> R.string.top_bar_style_compact
                 TopBarStyle.SEARCH_STRIP -> R.string.top_bar_style_search_strip
+                TopBarStyle.SEARCH_STRIP_FLOATING -> R.string.top_bar_style_search_strip_floating
             }
             SettingsChoiceOption(value = style, label = context.getString(labelRes))
         }
