@@ -142,6 +142,8 @@ import org.skepsun.kototoro.core.ui.theme.LocalInterfaceStyleTokens
 import org.skepsun.kototoro.core.ui.theme.LocalMotionStyle
 import org.skepsun.kototoro.core.ui.theme.LocalSurfaceStyle
 import org.skepsun.kototoro.core.ui.theme.LocalChromeScrollOverlap
+import org.skepsun.kototoro.core.ui.compose.ChromeScrollCoupling
+import org.skepsun.kototoro.core.ui.compose.LocalChromeScrollCoupling
 import org.skepsun.kototoro.core.ui.adaptive.LocalUiPresentationConfig
 import org.skepsun.kototoro.core.ui.theme.MotionStyle
 import org.skepsun.kototoro.core.ui.theme.SurfaceStyle
@@ -633,13 +635,15 @@ fun KototoroApp(
         WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding().roundToPx()
     }
     val topAppBarState = chromeScrollState.topAppBarState
+    val chromeScrollCoupling = remember { ChromeScrollCoupling() }
     val topAppBarScrollBehavior = rememberChromeOffsetScrollBehavior(
         state = topAppBarState,
         canScroll = {
             materialTopBarScrollEnabled &&
             !isSearchOverlayMounted &&
                 !isLandscapeRailInteracting &&
-                !isNavBarPinned
+                !isNavBarPinned &&
+                !chromeScrollCoupling.isHeldByContent()
         },
         openAfterRest = {
             chromeScrollState.searchStripCollapseRangePx.intValue.takeIf { it > 0 }?.let { range ->
@@ -659,7 +663,7 @@ fun KototoroApp(
     ) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                if (isSearchOverlayMounted) {
+                if (isSearchOverlayMounted || chromeScrollCoupling.isHeldByContent()) {
                     return androidx.compose.ui.geometry.Offset.Zero
                 }
                 chromeScrollState.totalContentScrollOffset.floatValue =
@@ -946,7 +950,32 @@ fun KototoroApp(
         topTabsOverrideState != null &&
         isChromeVisible
     // The search strip fades only its field (on its own); the tabs and the header stay.
-    val isSearchStripChrome = topBarStyle.effectiveForChrome().isSearchStrip()
+    val searchStripChromeStyle = topBarStyle.effectiveForChrome()
+    val isSearchStripChrome = searchStripChromeStyle.isSearchStrip()
+    // Where the bottom of the search strip's chrome has moved, for a page's pull-to-refresh indicator: the
+    // rails stop under the status bar, a strip without rails leaves with its field. Other styles keep the
+    // indicator at the page inset as before.
+    val isTopShiftActive = isSearchStripChrome &&
+        isChromeOffsetFromCurrentDestination &&
+        shouldUseMaterialTopBarScroll &&
+        !shouldRevealChromeForFocus
+    val hasSearchStripRails = topTabsOverrideState != null ||
+        topSegmentedSwitcherState != null ||
+        topFilterRailOverrideState != null
+    val isFloatingSearchStripChrome = searchStripChromeStyle.isFloatingSearchStrip()
+    val chromeTopShift = remember(isTopShiftActive, hasSearchStripRails, isFloatingSearchStripChrome, statusBarHeightPx) {
+        {
+            if (!isTopShiftActive) {
+                0f
+            } else {
+                val offset = topAppBarState.heightOffset
+                val range = chromeScrollState.searchStripCollapseRangePx.intValue
+                val fieldRowPx = if (isFloatingSearchStripChrome) range - statusBarHeightPx else range
+                if (hasSearchStripRails && fieldRowPx > 0) searchStripRailsOffset(offset, fieldRowPx) else offset
+            }
+        }
+    }
+    SideEffect { chromeScrollCoupling.topShiftPx = chromeTopShift }
     val effectiveChromeAlphaTarget = if (shouldKeepTabsVisible || shouldRevealChromeForFocus) {
         1f
     } else if (isSearchStripChrome) {
@@ -1097,6 +1126,7 @@ fun KototoroApp(
             LocalChromeScrollOverlap provides chromeScrollOverlap,
             LocalScrollbarActive provides isScrollbarActive,
             LocalMainContentFocusAnchor provides contentFocusAnchor,
+            LocalChromeScrollCoupling provides chromeScrollCoupling,
         ) {
             val immersiveStrength = ((LocalGlassPrefs.current?.immersiveStrengthPercent ?: 65).coerceIn(0, 100)) / 100f
             val immersiveBaseColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f)

@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.viewinterop.AndroidView
@@ -155,7 +156,6 @@ fun KototoroPullToRefreshBox(
     var settledDistancePx by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
     var refreshRequestVersion by remember { mutableIntStateOf(0) }
-    val indicatorOffsetFactor = 1f
     val displayedDistancePx by animateFloatAsState(
         targetValue = if (isDragging) pullDistancePx else settledDistancePx,
         animationSpec = KototoroMotion.PullRefresh,
@@ -177,6 +177,13 @@ fun KototoroPullToRefreshBox(
 
             override suspend fun snapTo(targetValue: Float) = Unit
         }
+    }
+
+    // While the indicator is out the drag belongs to it, not to the main chrome above the page.
+    val chromeCoupling = LocalChromeScrollCoupling.current
+    DisposableEffect(chromeCoupling) {
+        val release = chromeCoupling?.hold { pullDistancePx > 0f && !latestIsRefreshing }
+        onDispose { release?.invoke() }
     }
 
     LaunchedEffect(isRefreshing, thresholdPx) {
@@ -271,12 +278,17 @@ fun KototoroPullToRefreshBox(
         content()
 
         if (isRefreshing || displayedDistancePx > 0.5f) {
+            val topInsetPx = with(density) { indicatorTopInset.calculateTopPadding().toPx() }
+            // The Material indicator already moves itself by distanceFraction x 80dp (its threshold); only
+            // the pull past the threshold, where the fraction stops at 1, is added here. Adding the whole
+            // distance as well put the spinning indicator 120dp under the bar instead of 40dp.
             val indicatorModifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(
-                    y = indicatorTopInset.calculateTopPadding() +
-                        with(density) { (displayedDistancePx * indicatorOffsetFactor).toDp() },
-                )
+                .offset {
+                    val overshootPx = (displayedDistancePx - thresholdPx).coerceAtLeast(0f)
+                    val chromeShiftPx = chromeCoupling?.topShiftPx?.invoke() ?: 0f
+                    IntOffset(0, (topInsetPx + overshootPx + chromeShiftPx).roundToInt())
+                }
             if (LocalMaterialExpressiveComponentsEnabled.current) {
                 // Expressive: the morphing loading indicator instead of the spinning arrow.
                 PullToRefreshDefaults.LoadingIndicator(
