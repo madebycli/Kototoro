@@ -636,6 +636,8 @@ fun KototoroApp(
     }
     val topAppBarState = chromeScrollState.topAppBarState
     val chromeScrollCoupling = remember { ChromeScrollCoupling() }
+    // The search strip carries the space workbench button in its field; the edge handle steps aside then.
+    var isSearchStripWorkbenchShown by remember { mutableStateOf(false) }
     val topAppBarScrollBehavior = rememberChromeOffsetScrollBehavior(
         state = topAppBarState,
         canScroll = {
@@ -1353,6 +1355,17 @@ fun KototoroApp(
                         onSearchStripCollapseRange = { range ->
                             chromeScrollState.searchStripCollapseRangePx.intValue = range
                         },
+                        searchStripLeadingAction = if (spaceUiState.switcherEnabled && !presentationConfig.isTv) {
+                            {
+                                SearchStripWorkbenchButton(
+                                    state = spaceUiState,
+                                    onOpen = { onSpaceAction(SpaceAction.OpenSwitcher) },
+                                    onShownChange = { isSearchStripWorkbenchShown = it },
+                                )
+                            }
+                        } else {
+                            null
+                        },
                         selectedContentType = selectedContentType,
                         enabledContentTypes = enabledContentTypes,
                         isContentTypeFilterVisible = effectiveContentTypeFilterVisible,
@@ -1662,6 +1675,7 @@ fun KototoroApp(
                     // handle outranks it with zIndex 20), so it would cover and steal taps from the
                     // search button; there is nothing to switch spaces for while typing anyway.
                     visible = spaceUiState.switcherEnabled &&
+                        !isSearchStripWorkbenchShown &&
                         !(isTabletVerticalBar && shouldShowChrome) &&
                         !isSearchOverlayMounted &&
                         (!isSidekickOnRight || !isScrollbarActive.value) &&

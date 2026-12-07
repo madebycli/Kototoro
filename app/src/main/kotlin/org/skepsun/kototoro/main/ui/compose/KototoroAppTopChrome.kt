@@ -124,6 +124,7 @@ internal fun BoxScope.MainTopChrome(
     topBarStyle: TopBarStyle = TopBarStyle.EXPANDED_SEARCH,
     favoritesTabsPosition: FavoritesTabsPosition = FavoritesTabsPosition.BOTTOM_RAIL,
     onSearchStripCollapseRange: (Int) -> Unit = {},
+    searchStripLeadingAction: (@Composable () -> Unit)? = null,
 ) {
     // The search strip moves its own parts (the field leaves, the tabs stop), not the whole chrome.
     val isSearchStripChrome = topBarStyle.isSearchStrip()
@@ -213,6 +214,7 @@ internal fun BoxScope.MainTopChrome(
                 supportsSourceHealthToggle = supportsSourceHealthToggle,
                 searchStripOffset = { effectiveTopBarOffset },
                 onSearchStripCollapseRange = onSearchStripCollapseRange,
+                searchStripLeadingAction = searchStripLeadingAction,
                 modifier = contentModifier,
             )
         }

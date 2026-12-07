@@ -245,6 +245,7 @@ fun KototoroTopBar(
     verticalBarActions: VerticalBarActionsHost? = null,
     searchStripOffset: () -> Float = { 0f },
     onSearchStripCollapseRange: (Int) -> Unit = {},
+    searchStripLeadingAction: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     var isMoreMenuExpanded by rememberSaveable { mutableStateOf(false) }
@@ -868,6 +869,7 @@ fun KototoroTopBar(
                 actions = if (verticalBarActions == null) {
                     {
                         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 48.dp) {
+                            searchStripLeadingAction?.invoke()
                             actionButtons(Int.MAX_VALUE)
                         }
                     }
