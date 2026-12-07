@@ -83,10 +83,11 @@ Auf einem Performance-Build (Schritt 7), nicht auf Debug:
 ## 6. Pflicht-Grep vor jeder APK
 
 ```bash
-git diff $NEW..HEAD | grep '^+' | grep -inE "light ?novel|watermark|漫画|welcome|futon|landwarderer"
+git diff $NEW..HEAD -- . ':(exclude)*.md' | grep '^+' | grep -inE "light ?novel|watermark|漫画|welcome|futon|landwarderer"
 ```
 
-Muss leer sein. Ergebnis dem Nutzer zeigen.
+Muss leer sein. Ergebnis dem Nutzer zeigen. Markdown ist ausgenommen, weil `FORK.md` und dieser Skill die
+Verbote selbst nennen; alles andere (Code, Ressourcen, Build-Skripte) zählt.
 
 ## 7. Release-Art
 
