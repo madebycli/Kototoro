@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chrome_scroll_behavior">Leisten beim Scrollen ausblenden</string>
+    <string name="chrome_scroll_behavior_settle">Folgt der Liste, rastet ein</string>
+    <string name="chrome_scroll_behavior_classic">Klassisch</string>
+    <string name="chrome_scroll_behavior_summary">Wie obere Leiste und nicht angeheftete untere Leiste beim Scrollen verschwinden und zurückkommen</string>
+</resources>

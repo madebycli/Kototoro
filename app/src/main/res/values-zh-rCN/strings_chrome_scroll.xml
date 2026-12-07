@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chrome_scroll_behavior">滚动时隐藏栏</string>
+    <string name="chrome_scroll_behavior_settle">跟随列表，自动吸附</string>
+    <string name="chrome_scroll_behavior_classic">经典</string>
+    <string name="chrome_scroll_behavior_summary">滚动时顶栏与未固定的底栏如何隐藏和重新出现</string>
+</resources>

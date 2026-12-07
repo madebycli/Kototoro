@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chrome_scroll_behavior">捲動時隱藏列</string>
+    <string name="chrome_scroll_behavior_settle">跟隨列表，自動吸附</string>
+    <string name="chrome_scroll_behavior_classic">經典</string>
+    <string name="chrome_scroll_behavior_summary">捲動時頂列與未固定的底列如何隱藏和重新出現</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chrome_scroll_behavior">Hide bars while scrolling</string>
+    <string name="chrome_scroll_behavior_settle">Follow the list, snap open or closed</string>
+    <string name="chrome_scroll_behavior_classic">Classic</string>
+    <string name="chrome_scroll_behavior_summary">How the top bar and the unpinned bottom bar leave and come back while you scroll</string>
+</resources>

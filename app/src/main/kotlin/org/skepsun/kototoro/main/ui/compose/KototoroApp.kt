@@ -143,6 +143,8 @@ import org.skepsun.kototoro.core.ui.theme.LocalMotionStyle
 import org.skepsun.kototoro.core.ui.theme.LocalSurfaceStyle
 import org.skepsun.kototoro.core.ui.theme.LocalChromeScrollOverlap
 import org.skepsun.kototoro.core.ui.compose.ChromeScrollCoupling
+import org.skepsun.kototoro.core.prefs.ChromeScrollBehavior
+import org.skepsun.kototoro.core.prefs.observeChromeScrollBehavior
 import org.skepsun.kototoro.core.ui.compose.LocalChromeScrollCoupling
 import org.skepsun.kototoro.core.ui.adaptive.LocalUiPresentationConfig
 import org.skepsun.kototoro.core.ui.theme.MotionStyle
@@ -636,6 +638,17 @@ fun KototoroApp(
     }
     val topAppBarState = chromeScrollState.topAppBarState
     val chromeScrollCoupling = remember { ChromeScrollCoupling() }
+    val chromeScrollBehavior = observeChromeScrollBehavior()
+    // The whole app bar as Material's AppBarLayout measures it: with the search strip its status bar strip and
+    // field row (the floating range already has both), otherwise the measured top chrome.
+    fun mainAppBarHeightPx(): Int {
+        val range = chromeScrollState.searchStripCollapseRangePx.intValue
+        return when {
+            range <= 0 -> chromeScrollState.topBarHeightPx.intValue
+            topBarStyle == TopBarStyle.SEARCH_STRIP_FLOATING -> range
+            else -> range + statusBarHeightPx
+        }
+    }
     // The search strip carries the space workbench button in its field; the edge handle steps aside then.
     var isSearchStripWorkbenchShown by remember { mutableStateOf(false) }
     val topAppBarScrollBehavior = rememberChromeOffsetScrollBehavior(
@@ -648,14 +661,38 @@ fun KototoroApp(
                 !chromeScrollCoupling.isHeldByContent()
         },
         openAfterRest = {
-            chromeScrollState.searchStripCollapseRangePx.intValue.takeIf { it > 0 }?.let { range ->
-                // The whole app bar: the status bar strip and the field row (the floating range has both).
-                val appBarHeight = if (topBarStyle == TopBarStyle.SEARCH_STRIP_FLOATING) range else range + statusBarHeightPx
-                ChromeOpenAfterRest { appBarHeight.toFloat() }
+            val appBarHeight = mainAppBarHeightPx()
+            // The search strip always settles like Clio; the other styles do so with the Clio behaviour.
+            if (appBarHeight > 0 &&
+                (chromeScrollState.searchStripCollapseRangePx.intValue > 0 ||
+                    chromeScrollBehavior == ChromeScrollBehavior.CLIO)
+            ) {
+                ChromeOpenAfterRest { mainAppBarHeightPx().toFloat() }
+            } else {
+                null
             }
         },
     )
+    val dockFollowsContent = rememberUpdatedState(
+        chromeScrollBehavior == ChromeScrollBehavior.CLIO && !isNavBarPinned && !isLandscapeNavigation,
+    )
+    val dockAppBarHeightPx = rememberUpdatedState(mainAppBarHeightPx())
+    val dockScrollConnection = remember {
+        DockScrollConnection(
+            offset = { bottomNavOffset },
+            onOffsetChange = { bottomNavOffset = it },
+            range = { bottomNavHeightPx.toFloat() },
+            ratio = { dockScrollRatio(bottomNavHeightPx, dockAppBarHeightPx.value) },
+            enabled = {
+                dockFollowsContent.value &&
+                    !isLandscapeRailInteracting &&
+                    !isSearchOverlayMounted &&
+                    !chromeScrollCoupling.isHeldByContent()
+            },
+        )
+    }
     val nestedScrollConnection = remember(
+        chromeScrollBehavior,
         isNavBarPinned,
         isLandscapeNavigation,
         isLandscapeRailInteracting,
@@ -674,7 +711,9 @@ fun KototoroApp(
                     return androidx.compose.ui.geometry.Offset.Zero
                 }
                 val dy = available.y
-                if (!isNavBarPinned && dy != 0f) {
+                if (chromeScrollBehavior == ChromeScrollBehavior.CLIO && !isNavBarPinned && !isLandscapeNavigation) {
+                    // The dock follows the content in [dockScrollConnection].
+                } else if (!isNavBarPinned && dy != 0f) {
                     bottomNavOffset = if (isLandscapeNavigation) {
                         0f
                     } else {
@@ -1499,6 +1538,7 @@ fun KototoroApp(
                     .background(MaterialTheme.colorScheme.background)
                     .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                     .nestedScroll(nestedScrollConnection)
+                    .nestedScroll(dockScrollConnection)
                     .onGloballyPositioned { coordinates ->
                         rootContentBounds = coordinates.boundsInRoot()
                     },

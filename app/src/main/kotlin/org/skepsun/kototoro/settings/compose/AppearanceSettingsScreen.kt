@@ -1387,6 +1387,7 @@ private fun AppearanceNavigationSettingsScreen(
             onCheckedChange = onNavPinnedChange,
         )
     }
+    item { ChromeScrollBehaviorPreference() }
     item {
         SettingsSwitchPreference(
             title = stringResource(R.string.show_labels_in_navbar),
