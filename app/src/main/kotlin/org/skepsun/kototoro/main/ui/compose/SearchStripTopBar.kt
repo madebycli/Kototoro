@@ -139,9 +139,24 @@ private val FloatingTabsMargin = 12.dp
 private val FloatingTabsGap = 4.dp
 private val FloatingTabsIndicatorInset = 6.dp
 
-/** Height of the field row: the search bar and its vertical margins. */
-internal fun searchStripFieldRowHeight(barHeight: Dp = SearchBarHeight, margin: Dp = SearchBarMarginVertical): Dp =
-    barHeight + margin * 2
+/**
+ * The field's margin below it. Over tabs, switcher or filters the rails' own touch area already holds
+ * them clear of the field, so the classic strip ends at the field (as it did before the Material margins)
+ * and the floating one keeps a narrow gap above its capsule. Alone, the field keeps the Material margin.
+ */
+internal fun searchStripFieldBottomMargin(hasRails: Boolean, floating: Boolean): Dp = when {
+    !hasRails -> SearchBarMarginVertical
+    floating -> FloatingFieldRailsGap
+    else -> 0.dp
+}
+
+private val FloatingFieldRailsGap = 4.dp
+
+/** Height of the field row: the search bar, the Material margin above it and [bottomMargin] below. */
+internal fun searchStripFieldRowHeight(
+    barHeight: Dp = SearchBarHeight,
+    bottomMargin: Dp = SearchBarMarginVertical,
+): Dp = SearchBarMarginVertical + barHeight + bottomMargin
 
 /**
  * How far the search strip's chrome scrolls away: the field row, and with the floating bar the status
@@ -203,6 +218,7 @@ internal fun SearchStripFieldRow(
     offset: () -> Float,
     downFocus: FocusRequester?,
     floating: Boolean,
+    hasRails: Boolean,
     actions: (@Composable RowScope.() -> Unit)?,
     onHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -212,7 +228,12 @@ internal fun SearchStripFieldRow(
             .fillMaxWidth()
             .onSizeChanged { onHeightChanged(it.height) }
             .offset { IntOffset(0, offset().roundToInt()) }
-            .padding(horizontal = SearchBarMarginHorizontal, vertical = SearchBarMarginVertical)
+            .padding(
+                start = SearchBarMarginHorizontal,
+                top = SearchBarMarginVertical,
+                end = SearchBarMarginHorizontal,
+                bottom = searchStripFieldBottomMargin(hasRails, floating),
+            )
             .graphicsLayer { this.alpha = alpha() },
     ) {
         Surface(

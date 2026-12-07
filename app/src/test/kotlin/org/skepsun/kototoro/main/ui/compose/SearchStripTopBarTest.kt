@@ -60,6 +60,15 @@ class SearchStripTopBarTest {
     }
 
     @Test
+    fun `over rails the classic field ends at the bar and the floating one keeps a narrow gap`() {
+        assertEquals(16.dp, searchStripFieldBottomMargin(hasRails = false, floating = false))
+        assertEquals(16.dp, searchStripFieldBottomMargin(hasRails = false, floating = true))
+        assertEquals(0.dp, searchStripFieldBottomMargin(hasRails = true, floating = false))
+        assertEquals(4.dp, searchStripFieldBottomMargin(hasRails = true, floating = true))
+        assertEquals(72.dp, searchStripFieldRowHeight(bottomMargin = 0.dp))
+    }
+
+    @Test
     fun `classic strip collapses the field row and the floating one the status bar as well`() {
         assertEquals(231, searchStripCollapseRange(231, 128, floating = false))
         assertEquals(359, searchStripCollapseRange(231, 128, floating = true))

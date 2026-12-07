@@ -863,6 +863,7 @@ fun KototoroTopBar(
                 offset = searchStripOffset,
                 downFocus = contentDownFocus,
                 floating = isFloatingStrip,
+                hasRails = compactTabsState != null || segmentedSwitcherState != null || filterRailState != null,
                 onHeightChanged = { searchStripFieldRowPx = it },
                 actions = if (verticalBarActions == null) {
                     {
