@@ -56,7 +56,7 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 | Release rhythm | Every Upstream stable release is lifted at once, followed by a small preview release. |
 | Spaces | Editing and creating spaces stay unchanged. Only the default icons of the built-in Manga and Novel spaces change (Clio's toggle icons); Anime keeps Kototoro's icon. Moving custom spaces up and down already exists in each row's menu. |
 | Extension management | In the search-strip style: Clio-like Material tabs under the toolbar instead of the iOS-like capsule, and each filter group as one dropdown; content types and source types allow several picks. |
-| Colour mode "Clio Expressive" | Only if Clio 10's Expressive background colours differ from Kototoro's Expressive; then as an extra colour mode. Otherwise dropped. |
+| Colour mode "Clio Expressive" | Dropped: no difference. Both apps' "Expressive" overlays inherit `ThemeOverlay.Material3Expressive.DynamicColors.DayNight`, set no colour of their own and use the same Material library (1.14.0-alpha05); Kototoro's Compose theme takes those colours unchanged unless an artwork background or AMOLED is on. |
 | Shimmer on cards and chips | Gone in the Material style; fine. |
 
 ## Open work
@@ -73,7 +73,7 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 - [ ] Favourites: check whether the gap between the search field and the tabs grew compared to the
       original app.
 - [x] Built-in space icons: Clio's toggle icons for Manga and Novel (`27e8f6111`).
-- [ ] Colour mode "Clio Expressive".
+- [x] Colour mode "Clio Expressive": compared, identical, dropped.
 - [ ] Stutter on Discover / Extensions (#7): the Explore hero has a perpetual background animation
       (*Panorama cover animation*, on by default) that redraws the page without pause. Not yet confirmed
       as the cause.

@@ -2,7 +2,10 @@ package org.skepsun.kototoro.space.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +14,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +56,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import kotlin.math.abs
 import coil3.compose.AsyncImage
 import org.skepsun.kototoro.R
 import org.skepsun.kototoro.core.ui.glass.GlassComponentRole
@@ -151,10 +159,13 @@ private fun WorkbenchDropdownPanel(
         pressFeedbackEnabled = false,
         componentRole = GlassComponentRole.PillControl,
     ) {
+        val listState = rememberLazyListState()
+        val decay = rememberSplineBasedDecay<Float>()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.56f), shape)
+                .workbenchListDrag(listState, decay)
                 .padding(top = 20.dp),
         ) {
             Text(
@@ -168,7 +179,6 @@ private fun WorkbenchDropdownPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
             )
-            val listState = rememberLazyListState()
             var listCapPx by remember { mutableStateOf<Int?>(null) }
             LaunchedEffect(listState) {
                 // Measured only at the list's top, so the cap does not follow the reader's own scrolling.
@@ -185,6 +195,8 @@ private fun WorkbenchDropdownPanel(
                     .fillMaxWidth()
                     .then(if (listCap != null) Modifier.heightIn(max = listCap) else Modifier)
                     .selectableGroup(),
+                // Scrolled by workbenchListDrag instead, see there.
+                userScrollEnabled = false,
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp),
             ) {
                 state.spaces.forEach { context ->
@@ -210,6 +222,28 @@ private fun WorkbenchDropdownPanel(
         }
     }
 }
+
+/**
+ * Drags on the whole panel scroll its list, and only its list. A lazy list's own scrolling hands every
+ * delta to the nested-scroll parents first, and the pop-up sits inside the app's content, so swiping the
+ * pop-up moved the top bar and the dock behind it. A plain drag reaches no nested-scroll parent.
+ */
+@Composable
+private fun Modifier.workbenchListDrag(
+    listState: LazyListState,
+    decay: androidx.compose.animation.core.DecayAnimationSpec<Float>,
+): Modifier = draggable(
+    state = rememberDraggableState { delta -> listState.dispatchRawDelta(-delta) },
+    orientation = Orientation.Vertical,
+    onDragStopped = { velocity ->
+        var last = 0f
+        AnimationState(initialValue = 0f, initialVelocity = -velocity).animateDecay(decay) {
+            val step = value - last
+            last = value
+            if (abs(listState.dispatchRawDelta(step) - step) > 0.5f) cancelAnimation()
+        }
+    },
+)
 
 @Composable
 private fun WorkbenchDropdownCard(
