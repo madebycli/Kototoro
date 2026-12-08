@@ -290,7 +290,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE, value) }
 
     var browseListMode: ListMode
-        get() = prefs.getEnumValue(KEY_LIST_MODE_BROWSE, ListMode.GRID)
+        get() = prefs.getEnumValue(KEY_LIST_MODE_BROWSE, ForkDefaults.browseListMode)
         set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_BROWSE, value) }
 
     var homeListMode: ListMode
@@ -362,7 +362,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
     var colorScheme: ColorScheme
         get() = prefs.getEnumValue(
             KEY_COLOR_THEME,
-            if (interfaceStyle == InterfaceStyle.IOS) ColorScheme.IOS else ColorScheme.default,
+            if (interfaceStyle == InterfaceStyle.IOS) ColorScheme.IOS else ForkDefaults.colorScheme,
         )
         set(value) = prefs.edit { putEnumValue(KEY_COLOR_THEME, value) }
 
@@ -424,9 +424,9 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
                 false,
             )
             val items = when (rawStr) {
-                null -> defaultMainNavItems
+                null -> ForkDefaults.mainNavItems
                 legacyThreeItemDefault -> if (isLegacyThreeItemMigrationPending) {
-                    defaultMainNavItems
+                    ForkDefaults.mainNavItems
                 } else {
                     migratedLegacyThreeNavItems
                 }
@@ -434,7 +434,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
                     raw = rawStr,
                     // 2.0.1 stored the local library tab as DOWNLOADS; DISCOVER left this list for good.
                     resolve = { key -> if (key == "DOWNLOADS") NavItem.LOCAL else NavItem.entries.find(key) },
-                    fallback = defaultMainNavItems,
+                    fallback = ForkDefaults.mainNavItems,
                     excluded = listOf(NavItem.DISCOVER),
                 )
             }
@@ -461,7 +461,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         }
 
     var isNavLabelsVisible: Boolean
-        get() = prefs.getBoolean(KEY_NAV_LABELS, true)
+        get() = prefs.getBoolean(KEY_NAV_LABELS, ForkDefaults.NAV_LABELS)
         set(value) = prefs.edit { putBoolean(KEY_NAV_LABELS, value) }
 
     /**
@@ -470,7 +470,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
      * labels-right (pill) arrangement shows the label on the selected item.
      */
     var isNavLabelsAlwaysVisible: Boolean
-        get() = prefs.getBoolean(KEY_NAV_LABELS_ALWAYS_VISIBLE, true)
+        get() = prefs.getBoolean(KEY_NAV_LABELS_ALWAYS_VISIBLE, ForkDefaults.NAV_LABELS_ALWAYS_VISIBLE)
         set(value) = prefs.edit { putBoolean(KEY_NAV_LABELS_ALWAYS_VISIBLE, value) }
 
     /**
@@ -487,7 +487,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putBoolean(KEY_TABLET_NAV_LABELS, value) }
 
     var isNavBarPinned: Boolean
-        get() = prefs.getBoolean(KEY_NAV_PINNED, true)
+        get() = prefs.getBoolean(KEY_NAV_PINNED, ForkDefaults.NAV_PINNED)
         set(value) = prefs.edit { putBoolean(KEY_NAV_PINNED, value) }
 
     var isNavFloating: Boolean
@@ -504,7 +504,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 
     /** [STARTUP_PAGE_RESTORE] reopens the last page; otherwise the [NavItem] name of the page to start on. */
     var startupPage: String
-        get() = prefs.getString(KEY_STARTUP_PAGE, null)?.takeIf { it.isNotEmpty() } ?: STARTUP_PAGE_RESTORE
+        get() = prefs.getString(KEY_STARTUP_PAGE, null)?.takeIf { it.isNotEmpty() } ?: ForkDefaults.startupPage
         set(value) = prefs.edit { putString(KEY_STARTUP_PAGE, value) }
 
     /**
@@ -543,7 +543,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
      * content color (icon/label) without any capsule.
      */
     var isNavCapsuleEnabled: Boolean
-        get() = prefs.getBoolean(KEY_NAV_CAPSULE, true)
+        get() = prefs.getBoolean(KEY_NAV_CAPSULE, ForkDefaults.NAV_CAPSULE)
         set(value) = prefs.edit { putBoolean(KEY_NAV_CAPSULE, value) }
 
     /** Tint selected nav content with the sample's accent blue instead of the theme accent. */
@@ -575,7 +575,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
                 } else if (normalizedValue == InterfaceStyle.MATERIAL_3_EXPRESSIVE &&
                     prefs.getString(KEY_COLOR_THEME, null) == ColorScheme.IOS.name
                 ) {
-                    putEnumValue(KEY_COLOR_THEME, ColorScheme.default)
+                    putEnumValue(KEY_COLOR_THEME, ForkDefaults.colorScheme)
                 }
             }
         }
@@ -702,11 +702,11 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putBoolean(KEY_PANORAMA_ENABLED, value) }
 
     var panoramaCoverBlur: Int
-        get() = prefs.getSafeInt(KEY_PANORAMA_BLUR, 35).coerceIn(0, 100)
+        get() = prefs.getSafeInt(KEY_PANORAMA_BLUR, ForkDefaults.PANORAMA_BLUR).coerceIn(0, 100)
         set(value) = prefs.edit { putInt(KEY_PANORAMA_BLUR, value.coerceIn(0, 100)) }
 
     var panoramaTransitionRange: Int
-        get() = prefs.getSafeInt(KEY_PANORAMA_TRANSITION_INTENSITY, 100).coerceIn(0, 100)
+        get() = prefs.getSafeInt(KEY_PANORAMA_TRANSITION_INTENSITY, ForkDefaults.PANORAMA_TRANSITION_INTENSITY).coerceIn(0, 100)
         set(value) = prefs.edit { putInt(KEY_PANORAMA_TRANSITION_INTENSITY, value.coerceIn(0, 100)) }
 
     var panoramaTopOpacity: Int
@@ -714,7 +714,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putInt(KEY_PANORAMA_TOP_OPACITY, value.coerceIn(0, 100)) }
 
     var isPanoramaCoverAnimationEnabled: Boolean
-        get() = prefs.getBoolean(KEY_PANORAMA_ANIMATION_ENABLED, true)
+        get() = prefs.getBoolean(KEY_PANORAMA_ANIMATION_ENABLED, ForkDefaults.PANORAMA_ANIMATION)
         set(value) = prefs.edit { putBoolean(KEY_PANORAMA_ANIMATION_ENABLED, value) }
 
     var panoramaAnimationSpeed: Int
@@ -750,7 +750,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putBoolean(KEY_PANORAMA_DOWNSAMPLE, value) }
 
     var isDetailsPanoramaLimitedToInfoCardMidpoint: Boolean
-        get() = prefs.getBoolean(KEY_DETAILS_PANORAMA_LIMIT_TO_INFO_CARD_MIDPOINT, false)
+        get() = prefs.getBoolean(KEY_DETAILS_PANORAMA_LIMIT_TO_INFO_CARD_MIDPOINT, ForkDefaults.DETAILS_PANORAMA_LIMIT_TO_INFO_CARD_MIDPOINT)
         set(value) = prefs.edit { putBoolean(KEY_DETAILS_PANORAMA_LIMIT_TO_INFO_CARD_MIDPOINT, value) }
 
     var isDetailsPanoramaScrollLinkedEnabled: Boolean
@@ -803,7 +803,11 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 
     /** Grid size of one page; follows the general size until the page's own is set. */
     fun gridSizeOf(section: ListDisplaySection?): Int =
-        if (section == null) gridSize else prefs.getSafeInt(gridSizeKeyOf(section), gridSize).coerceIn(GridSizeRange)
+        if (section == null) {
+            gridSize
+        } else {
+            prefs.getSafeInt(gridSizeKeyOf(section), ForkDefaults.gridSizeOf(section) ?: gridSize).coerceIn(GridSizeRange)
+        }
 
     fun setGridSizeOf(section: ListDisplaySection?, value: Int) {
         if (section == null) gridSize = value else prefs.edit { putInt(gridSizeKeyOf(section), value.coerceIn(GridSizeRange)) }
@@ -1694,7 +1698,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 
     /** Whether the main shell draws its top immersive layer (tint and blur under the status bar and top bar). */
     var isGlassImmersiveTopEnabled: Boolean
-        get() = prefs.getBoolean(KEY_GLASS_IMMERSIVE_TOP, true)
+        get() = prefs.getBoolean(KEY_GLASS_IMMERSIVE_TOP, ForkDefaults.GLASS_IMMERSIVE_TOP)
         set(value) = prefs.edit { putBoolean(KEY_GLASS_IMMERSIVE_TOP, value) }
 
     /** Whether the main shell draws its bottom immersive layer; the floating glass bottom bar does not need it. */
@@ -1771,12 +1775,12 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 
     /** Per-chapter download button in the chapter directory; the panel more menu toggles it. */
     var isChapterDownloadButtonVisible: Boolean
-        get() = prefs.getBoolean(KEY_CHAPTER_DOWNLOAD_BUTTON, true)
+        get() = prefs.getBoolean(KEY_CHAPTER_DOWNLOAD_BUTTON, ForkDefaults.CHAPTER_DOWNLOAD_BUTTON)
         set(value) = prefs.edit { putBoolean(KEY_CHAPTER_DOWNLOAD_BUTTON, value) }
 
     /** Per-chapter translate button in the chapter directory; the panel more menu toggles it. */
     var isChapterTranslateButtonVisible: Boolean
-        get() = prefs.getBoolean(KEY_CHAPTER_TRANSLATE_BUTTON, true)
+        get() = prefs.getBoolean(KEY_CHAPTER_TRANSLATE_BUTTON, ForkDefaults.CHAPTER_TRANSLATE_BUTTON)
         set(value) = prefs.edit { putBoolean(KEY_CHAPTER_TRANSLATE_BUTTON, value) }
 
     /**
@@ -1985,7 +1989,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putBoolean(KEY_READER_TRANSLATION_ENABLED, value) }
 
     var isReaderTranslationShowTranslated: Boolean
-        get() = prefs.getBoolean(KEY_READER_TRANSLATION_SHOW_TRANSLATED, true)
+        get() = prefs.getBoolean(KEY_READER_TRANSLATION_SHOW_TRANSLATED, ForkDefaults.READER_TRANSLATION_SHOW_TRANSLATED)
         set(value) = prefs.edit { putBoolean(KEY_READER_TRANSLATION_SHOW_TRANSLATED, value) }
 
     val isReaderTranslationDebugLogsEnabled: Boolean
@@ -2420,7 +2424,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putBoolean(KEY_SUGGESTIONS, value) }
 
     var isBrowseTrackingRecommendationsEnabled: Boolean
-        get() = prefs.getBoolean(KEY_BROWSE_TRACKING_RECOMMENDATIONS, true)
+        get() = prefs.getBoolean(KEY_BROWSE_TRACKING_RECOMMENDATIONS, ForkDefaults.BROWSE_TRACKING_RECOMMENDATIONS)
         set(value) = prefs.edit { putBoolean(KEY_BROWSE_TRACKING_RECOMMENDATIONS, value) }
 
     var isBrowseMoreTrackingRecommendationsEnabled: Boolean

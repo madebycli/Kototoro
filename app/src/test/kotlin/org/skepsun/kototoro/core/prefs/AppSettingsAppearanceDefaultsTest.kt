@@ -48,11 +48,12 @@ class AppSettingsAppearanceDefaultsTest {
 		settings.isModernDetailsDockEnabled shouldBe true
 	}
 
+	// Fork: 75 from the maintainer's configuration.
 	@Test
-	fun `panorama transition range is full by default`() {
+	fun `panorama transition range defaults to the fork value`() {
 		val settings = AppSettings(context)
 
-		settings.panoramaTransitionRange shouldBe 100
+		settings.panoramaTransitionRange shouldBe 75
 	}
 
 	@Test
@@ -88,46 +89,59 @@ class AppSettingsAppearanceDefaultsTest {
 		settings.isNavFullWidth shouldBe false
 	}
 
+	// Fork: the bottom bar starts without the capsule, without labels and unpinned.
 	@Test
-	fun `navigation capsule background is enabled by default`() {
+	fun `navigation bar starts plain and unpinned`() {
 		val settings = AppSettings(context)
 
-		settings.isNavCapsuleEnabled shouldBe true
+		settings.isNavCapsuleEnabled shouldBe false
+		settings.isNavLabelsVisible shouldBe false
+		settings.isNavLabelsAlwaysVisible shouldBe false
+		settings.isNavBarPinned shouldBe false
 	}
 
+	// Fork: history, favourites, Explore and the feed; the app opens on the history.
 	@Test
-	fun `navigation labels are always visible by default`() {
-		val settings = AppSettings(context)
-
-		settings.isNavLabelsAlwaysVisible shouldBe true
-	}
-
-	@Test
-	fun `default main navigation buttons are home history favourites browse and feed`() {
+	fun `default main navigation buttons are history favourites browse and feed`() {
 		val settings = AppSettings(context)
 
 		settings.mainNavItems shouldBe listOf(
-			NavItem.HOME,
 			NavItem.HISTORY,
 			NavItem.FAVORITES,
 			NavItem.EXPLORE,
 			NavItem.FEED,
 		)
+		settings.startupPage shouldBe NavItem.HISTORY.name
 	}
 
 	@Test
-	fun `2_0_1 forced three item nav default is re-expanded back to five`() {
+	fun `2_0_1 forced three item nav default is re-expanded to the default`() {
 		every { preferences.getString(AppSettings.KEY_NAV_MAIN, null) } returns "HOME,FAVORITES,EXPLORE"
 
 		val settings = AppSettings(context)
 
 		settings.mainNavItems shouldBe listOf(
-			NavItem.HOME,
 			NavItem.HISTORY,
 			NavItem.FAVORITES,
 			NavItem.EXPLORE,
 			NavItem.FEED,
 		)
+	}
+
+	// Fork: the rest of the maintainer's configuration.
+	@Test
+	fun `fresh install starts with the fork configuration`() {
+		val settings = AppSettings(context)
+
+		settings.isGlassImmersiveTopEnabled shouldBe false
+		settings.isPanoramaCoverAnimationEnabled shouldBe false
+		settings.panoramaCoverBlur shouldBe 30
+		settings.isDetailsPanoramaLimitedToInfoCardMidpoint shouldBe true
+		settings.browseListMode shouldBe ListMode.DETAILED_LIST
+		settings.isChapterDownloadButtonVisible shouldBe false
+		settings.isChapterTranslateButtonVisible shouldBe false
+		settings.isReaderTranslationShowTranslated shouldBe false
+		settings.isBrowseTrackingRecommendationsEnabled shouldBe false
 	}
 
 	@Test
