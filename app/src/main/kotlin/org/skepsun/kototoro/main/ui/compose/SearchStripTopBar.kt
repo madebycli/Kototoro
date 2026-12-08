@@ -1,6 +1,7 @@
 package org.skepsun.kototoro.main.ui.compose
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.PathEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -290,11 +291,18 @@ internal fun SearchStripRails(
     modifier: Modifier = Modifier,
 ) {
     if (switcher == null && tabs == null && filterRail == null) return
+    // New rails (another page's tabs or switcher) fade in with the page's own cross-fade instead of
+    // standing there before it; switching a category keeps the same rails and does not fade.
+    val railsKey = listOf(switcher?.items?.map { it.id }, tabs?.items?.map { it.id }, filterRail != null)
+    val appear = remember(railsKey) { Animatable(0f) }
+    LaunchedEffect(appear) {
+        appear.animateTo(1f, tween(MainNavigationMotion.FadeMillis, easing = LinearEasing))
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .offset { IntOffset(0, searchStripRailsOffset(offset(), fieldRowHeightPx()).roundToInt()) }
-            .graphicsLayer { this.alpha = alpha() },
+            .graphicsLayer { this.alpha = alpha() * appear.value },
     ) {
         if (switcher != null) {
             val titles = remember(switcher.items) { switcher.items.map { it.title } }
