@@ -34,14 +34,14 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | Upstream-Datei | Hook |
 |---|---|
 | `core/prefs/TopBarStyle.kt` | Einträge `SEARCH_STRIP`, `SEARCH_STRIP_FLOATING` |
-| `main/ui/compose/KototoroApp.kt` | Scroll-Verhalten der Leiste (`rememberChromeOffsetScrollBehavior`), Einklapp-Range, `ChromeScrollCoupling`, Workbench-Button und -Dropdown statt Rand-Griff und Seitenschublade, `DockScrollConnection` und Überspringen der alten Dock-Logik im Modus `CLIO` |
+| `main/ui/compose/KototoroApp.kt` | Scroll-Verhalten der Leiste (`rememberChromeOffsetScrollBehavior`), Einklapp-Range, `ChromeScrollCoupling`, Workbench-Button und -Dropdown statt Rand-Griff und Seitenschublade, `DockScrollConnection` und Überspringen der alten Dock-Logik im Modus `CLIO`; Clio-Modell: `shiftOfOffset` statt fester `chromeTopShift`-Lambda, die Leiste nimmt den Teil des Scrolls, dem die Seiten folgen (`contentShift`), das Dock folgt über `onContentFollowed` |
 | `main/ui/compose/KototoroAppTopChrome.kt` | Durchreichen von Strip-Offset/Range/Workbench-Button |
 | `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails`; im Search-Strip nehmen alle Aktions-Icons die Feldfarbe (`actionTint`) |
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
 | `explore/ui/compose/ExploreHostScreen.kt` | Zeile `KeepBrowseListAtTopWhenHeroArrives(...)`: Liste bleibt oben, wenn der Empfehlungs-Kopf nachlädt |
 | `main/ui/compose/KototoroApp.kt` (Pin-Bedingung) | Ein Seiten-Umschalter (Erkunden) hält die Leiste im Search-Strip nicht mehr fest |
 | `main/ui/compose/KototoroApp.kt` (Override-Auflösung) | Im Search-Strip zeigt die Leiste die zuletzt gemeldeten Tabs einer Seite, bis die Seite sie neu meldet (`RouteTopBarLayoutMemory`); verhindert den Höhensprung beim Tab-Wechsel |
-| `main/ui/compose/MainShellScene.kt` | `rememberLeavingEntryPadding(...)` beim Seiten-Eintrag: Eine ausblendende Tab-Seite behält ihren Abstand, statt beim Tab-Wechsel nach oben zu rutschen |
+| `main/ui/compose/MainShellScene.kt` | `rememberLeavingEntryPadding(...)` beim Seiten-Eintrag: Eine ausblendende Tab-Seite behält ihren Abstand, statt beim Tab-Wechsel nach oben zu rutschen. `MainRouteScene`: jede Seite außer Details bekommt `followChromeShift(...)` (Seite wandert mit der Unterkante der Leiste, wie unter AppBarLayout) |
 | `core/prefs/AppSettings.kt` | Standardwerte für Neuinstallationen: Oberflächenstil Material, Leistenstil `SEARCH_STRIP`, Schrift Google Sans (beide Schrift-Presets). Dazu die Werte aus der Konfiguration des Maintainers (Backup vom 08.12.2026), gesammelt in `ForkDefaults`: Navigation Verlauf/Favoriten/Erkunden/Feed, Start auf dem Verlauf, Leiste ohne Kapsel/Beschriftung und nicht angeheftet, Farbschema Expressive (ohne dynamische Farben das eigene), Panorama ohne Animation/Unschärfe 30/Übergang 75/bis zur Mitte der Infokarte, oben kein immersives Glas, Browse als ausführliche Liste, Raster Favoriten/Suche 105, Kapitel ohne Download-/Übersetzen-Knopf, Übersetzung nicht vorausgewählt, keine Tracking-Empfehlungen beim Durchsuchen. Glaswerte des Backups = Upstream-Preset, unverändert. Test `AppSettingsAppearanceDefaultsTest` angepasst |
 | Update-Funktion (entfernt) | `core/github/AppUpdateRepository.kt`, `AppVersion.kt`, `settings/about/AppUpdate*`, `AboutSettingsViewModel.kt` und ihre Tests gelöscht; Aufrufer bereinigt in `MainActivity.kt`, `MainViewModel.kt`, `MainAppState.kt`, `KototoroApp.kt`, `KototoroAppTopChrome.kt`, `KototoroTopBar.kt` (auch Menüeintrag „Hilfe & Feedback“), `ErrorDetailsActivity.kt`, `AppRouter.kt`, `AppSettings.kt`, `SettingsSearchHelper.kt`, `AndroidManifest.xml`. Die Änderungen-Seite liest über `ReleaseNotesRepository` |
 | `settings/compose/AboutSettingsScreen.kt`, `settings/about/AboutSettingsRoute.kt`, `settings/SettingsActivity.kt`, `settings/compose/SettingsRootSections.kt` | Seite „Über die App“ statt „Hilfe & Feedback“, Version im Kopf, ein Eintrag „Kototoro unterstützen (Upstream)“ statt der Spendenlinks |
@@ -50,7 +50,7 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | `space/ui/SpaceSwitcher.kt`, `settings/compose/SpacesSettingsScreen.kt` | Standard-Icons der eingebauten Bereiche Manga (`ic_read`) und Roman (`ic_space_novel`) |
 | `space/ui/SpaceSwitcher.kt` | `SpaceSidekickCardContent`, `rememberSidekickCoverRequest` `internal` statt `private` (für das Dropdown) |
 | `settings/compose/SpacesSettingsScreen.kt` | Griff-Position im Search-Strip ausgeblendet (`switcherHandleShown`) |
-| `core/ui/compose/KototoroLoadingIndicator.kt` | Pull-to-Refresh: Indikator-Position, Halten der Leiste |
+| `core/ui/compose/KototoroLoadingIndicator.kt` | Pull-to-Refresh: Indikator-Position (folgt mit seiner Seite, keine eigene Leisten-Verschiebung mehr), Halten der Leiste |
 | `core/ui/glass/GlassSurface.kt` | kein Hairline-Rand im Material-Stil |
 | `details/domain/DetailsLoadUseCase.kt`, `core-ui/.../ExpandableDescriptionText.kt`, `core-ui/.../markdown/MarkdownBlocks.kt` | Markdown in Beschreibungen |
 
@@ -58,7 +58,7 @@ Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchSt
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
 `explore/ui/compose/BrowseHeroTopAnchor.kt`, `main/ui/compose/SearchStripOverlayBar.kt`,
-`main/ui/compose/RouteTopBarLayoutMemory.kt`, `core/github/ReleaseNotesRepository.kt`, `res/values*/strings_fork_about.xml`, `main/ui/compose/SearchStripOverlayMotion.kt`, `main/ui/compose/LeavingEntryPadding.kt`, `core/prefs/ForkDefaults.kt`, `settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
+`main/ui/compose/RouteTopBarLayoutMemory.kt`, `core/github/ReleaseNotesRepository.kt`, `res/values*/strings_fork_about.xml`, `main/ui/compose/SearchStripOverlayMotion.kt`, `main/ui/compose/LeavingEntryPadding.kt`, `core/prefs/ForkDefaults.kt`, `main/ui/compose/ChromeContentFollow.kt`, `settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,
 `res/values*/strings_search_strip.xml`, `res/values*/strings_chrome_scroll.xml` und die zugehörigen Tests.
 

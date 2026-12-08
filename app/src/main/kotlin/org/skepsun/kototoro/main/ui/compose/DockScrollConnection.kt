@@ -44,6 +44,18 @@ internal class DockScrollConnection(
         return Offset.Zero
     }
 
+    /**
+     * The content moved by [dy] together with the top bar without the list scrolling (the bar took that part
+     * of the scroll); the dock moves as if the list had scrolled by it.
+     */
+    fun onContentFollowedChrome(dy: Float) {
+        if (!enabled()) return
+        val travel = dockScrollTravel(dy, 0f)
+        if (travel != 0f) {
+            onOffsetChange((offset() + travel * ratio()).coerceIn(0f, range().coerceAtLeast(0f)))
+        }
+    }
+
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
         if (!enabled()) return Velocity.Zero
         val generation = dragGeneration

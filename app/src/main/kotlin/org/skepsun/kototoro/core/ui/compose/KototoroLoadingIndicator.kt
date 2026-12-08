@@ -286,8 +286,8 @@ fun KototoroPullToRefreshBox(
                 .align(Alignment.TopCenter)
                 .offset {
                     val overshootPx = (displayedDistancePx - thresholdPx).coerceAtLeast(0f)
-                    val chromeShiftPx = chromeCoupling?.topShiftPx?.invoke() ?: 0f
-                    IntOffset(0, (topInsetPx + overshootPx + chromeShiftPx).roundToInt())
+                    // Fork: the page itself follows the main chrome, so the indicator moves with it.
+                    IntOffset(0, (topInsetPx + overshootPx).roundToInt())
                 }
             if (LocalMaterialExpressiveComponentsEnabled.current) {
                 // Expressive: the morphing loading indicator instead of the spinning arrow.

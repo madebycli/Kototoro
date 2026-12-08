@@ -71,4 +71,22 @@ class DockScrollConnectionTest {
 
         assertEquals(20f, offset)
     }
+
+    // Fork: content that moved with the top bar moves the dock as a scrolled list would.
+    @Test
+    fun `content following the top bar moves the dock`() {
+        var offset = 0f
+        val connection = DockScrollConnection(
+            offset = { offset },
+            onOffsetChange = { offset = it },
+            range = { 100f },
+            ratio = { 0.5f },
+            enabled = { true },
+        )
+
+        connection.onContentFollowedChrome(-80f)
+        assertEquals(40f, offset)
+        connection.onContentFollowedChrome(30f)
+        assertEquals(25f, offset)
+    }
 }

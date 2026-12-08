@@ -21,7 +21,14 @@ import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.delay
 
 /**
- * Moves the main top chrome with the scroll without ever taking the scroll away from the content.
+ * Moves the main top chrome with the scroll.
+ *
+ * Fork: where the pages follow the bar ([contentShift] maps an offset to how far they move, see
+ * ChromeScrollCoupling), the part of the scroll they followed is consumed, as Material's AppBarLayout does:
+ * the list does not scroll by it as well, so the content still moves exactly with the finger. A bar the
+ * pages do not follow keeps the original behaviour below.
+ *
+ * Why the bar otherwise never consumes:
  *
  * Material3's `enterAlwaysScrollBehavior` returns the whole vertical delta from `onPreScroll` as
  * consumed for as long as `heightOffset` changes, so the list stood still until the bar had
@@ -36,6 +43,8 @@ internal class ChromeOffsetScrollConnection(
     private val canScroll: () -> Boolean,
     private val snapAnimationSpec: AnimationSpec<Float>? = spring(stiffness = Spring.StiffnessMediumLow),
     private val openAfterRest: () -> ChromeOpenAfterRest? = { null },
+    private val contentShift: (Float) -> Float = { 0f },
+    private val onContentFollowed: (Float) -> Unit = {},
 ) : NestedScrollConnection {
 
     /** Bumped by every dragged scroll, so a settle that is waiting or running gives way to the finger. */
@@ -43,10 +52,14 @@ internal class ChromeOffsetScrollConnection(
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (source == NestedScrollSource.UserInput) dragGeneration++
-        if (available.y != 0f && canScroll()) {
-            state.heightOffset = clampChromeOffset(state.heightOffset + available.y, state.heightOffsetLimit)
-        }
-        return Offset.Zero
+        if (available.y == 0f || !canScroll()) return Offset.Zero
+        val old = state.heightOffset
+        val new = clampChromeOffset(old + available.y, state.heightOffsetLimit)
+        state.heightOffset = new
+        val followed = contentShift(new) - contentShift(old)
+        if (followed == 0f) return Offset.Zero
+        onContentFollowed(followed)
+        return Offset(0f, followed)
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
@@ -124,9 +137,13 @@ internal fun rememberChromeOffsetScrollBehavior(
     state: TopAppBarState,
     canScroll: () -> Boolean,
     openAfterRest: () -> ChromeOpenAfterRest? = { null },
+    contentShift: (Float) -> Float = { 0f },
+    onContentFollowed: (Float) -> Unit = {},
 ): TopAppBarScrollBehavior {
     val currentCanScroll by rememberUpdatedState(canScroll)
     val currentOpenAfterRest by rememberUpdatedState(openAfterRest)
+    val currentContentShift by rememberUpdatedState(contentShift)
+    val currentOnContentFollowed by rememberUpdatedState(onContentFollowed)
     return remember(state) {
         ChromeOffsetScrollBehavior(
             state = state,
@@ -134,6 +151,8 @@ internal fun rememberChromeOffsetScrollBehavior(
                 state,
                 canScroll = { currentCanScroll() },
                 openAfterRest = { currentOpenAfterRest() },
+                contentShift = { currentContentShift(it) },
+                onContentFollowed = { currentOnContentFollowed(it) },
             ),
         )
     }

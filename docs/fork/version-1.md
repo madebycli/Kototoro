@@ -117,12 +117,18 @@ what is still open, so work does not depend on chat history. Rules for the fork 
       Components SearchView that Clio uses (timings read from the library: 300 ms open, 250 ms close,
       content fades in after 75 ms over 150 ms and scales from 95 %). No Clio code involved. Not yet
       checked on the emulator.
-- [ ] Gap under the tabs when the bar is folded and another tab or page is opened (owner's screenshots of
-      Favourites and Explore → Sources). Cause: the content padding stays at the full bar height while
-      the bar is folded. Approach to be agreed.
-- [ ] Overscroll at the top/bottom edge stutters; pull to refresh on Explore misbehaves with the folding
-      bar (video requested).
-- [ ] Remove the in-app update check (owner's request); scope to be agreed.
+- [ ] Gap under the tabs when the bar is folded and another category or page is opened (owner's
+      screenshots of Favourites and Explore → Sources). Cause: the content padding stays at the full bar
+      height while the bar is folded. The owner chose Clio's model: the pages now move with the bar's
+      bottom edge (as a list under AppBarLayout), and the bar takes the part of the scroll the pages
+      followed, so a list at its top starts right under the tabs. Pulling down shows the bar before a
+      pull to refresh starts, which also covers Explore with content that cannot scroll. Unit tests
+      pass; not yet checked on the emulator.
+- [ ] Overscroll at the top/bottom edge stutters; to be reproduced on the emulator after the change above.
+- [x] In-app update check removed from the code (`d00023bfb`); the About page replaces "Help & feedback"
+      in the menu.
+- [x] Fresh installs start with the owner's configuration (backup of 2026-12-08, `76eb02a31`); its glass
+      values equal the built-in preset and stay unchanged.
 
 ## Done (with evidence)
 

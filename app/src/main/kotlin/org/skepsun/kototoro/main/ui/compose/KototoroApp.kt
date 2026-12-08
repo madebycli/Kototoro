@@ -672,6 +672,9 @@ fun KototoroApp(
                 null
             }
         },
+        // Fork: the pages follow the search strip's bar (Clio's model), see ChromeScrollCoupling.
+        contentShift = { chromeScrollCoupling.shiftOfOffset(it) },
+        onContentFollowed = { chromeScrollCoupling.onContentFollowed(it) },
     )
     val dockFollowsContent = rememberUpdatedState(
         chromeScrollBehavior == ChromeScrollBehavior.CLIO && !isNavBarPinned && !isLandscapeNavigation,
@@ -692,6 +695,7 @@ fun KototoroApp(
             },
         )
     }
+    SideEffect { chromeScrollCoupling.onContentFollowed = dockScrollConnection::onContentFollowedChrome }
     val nestedScrollConnection = remember(
         chromeScrollBehavior,
         isNavBarPinned,
@@ -1011,19 +1015,22 @@ fun KototoroApp(
         topSegmentedSwitcherState != null ||
         topFilterRailOverrideState != null
     val isFloatingSearchStripChrome = searchStripChromeStyle.isFloatingSearchStrip()
-    val chromeTopShift = remember(isTopShiftActive, hasSearchStripRails, isFloatingSearchStripChrome, statusBarHeightPx) {
-        {
+    val chromeShiftOfOffset = remember(isTopShiftActive, hasSearchStripRails, isFloatingSearchStripChrome, statusBarHeightPx) {
+        { offset: Float ->
             if (!isTopShiftActive) {
                 0f
             } else {
-                val offset = topAppBarState.heightOffset
                 val range = chromeScrollState.searchStripCollapseRangePx.intValue
                 val fieldRowPx = if (isFloatingSearchStripChrome) range - statusBarHeightPx else range
                 if (hasSearchStripRails && fieldRowPx > 0) searchStripRailsOffset(offset, fieldRowPx) else offset
             }
         }
     }
-    SideEffect { chromeScrollCoupling.topShiftPx = chromeTopShift }
+    val chromeTopShift = remember(chromeShiftOfOffset) { { chromeShiftOfOffset(topAppBarState.heightOffset) } }
+    SideEffect {
+        chromeScrollCoupling.shiftOfOffset = chromeShiftOfOffset
+        chromeScrollCoupling.topShiftPx = chromeTopShift
+    }
     val effectiveChromeAlphaTarget = if (shouldKeepTabsVisible || shouldRevealChromeForFocus) {
         1f
     } else if (isSearchStripChrome) {

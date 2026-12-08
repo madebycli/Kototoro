@@ -205,7 +205,13 @@ internal fun MainRouteScene(
             // Details owns its edge-to-edge background and pads its panes for the cutout.
             // Keep the other entries' safe area throughout push, pop and predictive back.
             val cutoutPadding = if (key is DetailsNavKey) PaddingValues(0.dp) else horizontalCutoutPadding
-            Box(Modifier.fillMaxSize().padding(cutoutPadding).navigationEdgePadding(navigationInsetEdge, inset)) {
+            // Fork: the pages under the main chrome move with its bottom edge (Clio's model).
+            val follow = if (key is DetailsNavKey) {
+                Modifier
+            } else {
+                Modifier.followChromeShift(isCurrent = key == navState.currentStack().lastOrNull())
+            }
+            Box(Modifier.fillMaxSize().then(follow).padding(cutoutPadding).navigationEdgePadding(navigationInsetEdge, inset)) {
                 content(key)
             }
         }

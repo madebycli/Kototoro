@@ -15,12 +15,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * the drag alone (in a View hierarchy the SwipeRefreshLayout also gets the pre-scroll before the app bar).
  *
  * [topShiftPx] is how far the bottom edge of the top chrome has moved up from where the page's top inset
- * assumes it, so a pull-to-refresh indicator can stay right under the visible bar. Read it in the layout or
- * draw phase: it reads the chrome's offset state, so a moving bar only relayouts the indicator.
+ * assumes it. The shell moves the pages by it (Clio's model: the content follows the bar), so everything
+ * inside a page, its pull-to-refresh indicator included, stays right under the visible bar. Read it in the
+ * layout or draw phase: it reads the chrome's offset state, so a moving bar only relayouts the pages.
+ * [shiftOfOffset] maps a chrome offset to that shift, so the chrome's scroll connection can take exactly the
+ * part of a scroll that the pages followed; [onContentFollowed] hears about it (the dock moves with it).
  */
 @Stable
 class ChromeScrollCoupling {
     var topShiftPx: () -> Float by mutableStateOf({ 0f })
+    var shiftOfOffset: (Float) -> Float by mutableStateOf({ 0f })
+    var onContentFollowed: (Float) -> Unit = {}
 
     // Only touched from the main thread (composition, effects and nested scroll callbacks).
     private val holders = ArrayList<() -> Boolean>(2)
