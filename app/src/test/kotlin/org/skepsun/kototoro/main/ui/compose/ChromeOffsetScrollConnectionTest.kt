@@ -6,6 +6,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,6 +113,34 @@ class ChromeOffsetScrollConnectionTest {
 
         assertEquals(Offset.Zero, connection.onPreScroll(Offset(0f, 60f), NestedScrollSource.UserInput))
         assertEquals(-200f, state.heightOffset)
+    }
+
+    // Fork: the edge effect waits for onPostFling, so a settle must not be awaited there.
+    @Test
+    fun `post fling returns at once and the bar settles beside it`() = runTest {
+        val state = state(limit = -200f, offset = -60f)
+        // Animations need a frame clock; this one ticks every 16 ms of virtual time.
+        val clock = object : MonotonicFrameClock {
+            override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R {
+                delay(16)
+                return onFrame(testScheduler.currentTime * 1_000_000)
+            }
+        }
+        val scope = TestScope(testScheduler + clock)
+        val connection = ChromeOffsetScrollConnection(
+            state,
+            canScroll = { true },
+            snapAnimationSpec = null,
+            openAfterRest = { ChromeOpenAfterRest { 200f } },
+            settleScope = scope,
+        )
+
+        connection.onPostFling(Velocity.Zero, Velocity(0f, 900f))
+        assertEquals(-60f, state.heightOffset)
+        assertEquals(0L, testScheduler.currentTime)
+
+        scope.advanceUntilIdle()
+        assertEquals(0f, state.heightOffset)
     }
 
     @Test

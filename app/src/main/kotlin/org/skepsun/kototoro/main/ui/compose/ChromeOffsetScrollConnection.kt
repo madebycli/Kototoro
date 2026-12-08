@@ -13,12 +13,15 @@ import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Moves the main top chrome with the scroll.
@@ -45,6 +48,12 @@ internal class ChromeOffsetScrollConnection(
     private val openAfterRest: () -> ChromeOpenAfterRest? = { null },
     private val contentShift: (Float) -> Float = { 0f },
     private val onContentFollowed: (Float) -> Unit = {},
+    /**
+     * Fork: where the settle after a fling runs. Compose starts the edge (overscroll) effect only once every
+     * `onPostFling` has returned, so a settle awaited there held the bounce back until the bar had finished:
+     * the list stopped dead at the edge and bounced afterwards. With a scope the settle runs beside it.
+     */
+    private val settleScope: CoroutineScope? = null,
 ) : NestedScrollConnection {
 
     /** Bumped by every dragged scroll, so a settle that is waiting or running gives way to the finger. */
@@ -64,16 +73,30 @@ internal class ChromeOffsetScrollConnection(
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
         if (!canScroll()) return Velocity.Zero
-        openAfterRest()?.let { policy ->
-            settleOpen(policy)
-            return Velocity.Zero
-        }
-        val spec = snapAnimationSpec ?: return Velocity.Zero
-        val target = chromeSettleTarget(state.heightOffset, state.heightOffsetLimit) ?: return Velocity.Zero
-        AnimationState(initialValue = state.heightOffset).animateTo(target, animationSpec = spec) {
-            state.heightOffset = clampChromeOffset(value, state.heightOffsetLimit)
+        val scope = settleScope
+        if (scope == null) {
+            settle()
+        } else {
+            scope.launch { settle() }
         }
         return Velocity.Zero
+    }
+
+    private suspend fun settle() {
+        openAfterRest()?.let { policy ->
+            settleOpen(policy)
+            return
+        }
+        val spec = snapAnimationSpec ?: return
+        val target = chromeSettleTarget(state.heightOffset, state.heightOffsetLimit) ?: return
+        val generation = dragGeneration
+        AnimationState(initialValue = state.heightOffset).animateTo(target, animationSpec = spec) {
+            if (generation != dragGeneration) {
+                cancelAnimation()
+            } else {
+                state.heightOffset = clampChromeOffset(value, state.heightOffsetLimit)
+            }
+        }
     }
 
     /** See [ChromeOpenAfterRest]: once the bar has rested, a partly shown bar slides fully open. */
@@ -144,6 +167,7 @@ internal fun rememberChromeOffsetScrollBehavior(
     val currentOpenAfterRest by rememberUpdatedState(openAfterRest)
     val currentContentShift by rememberUpdatedState(contentShift)
     val currentOnContentFollowed by rememberUpdatedState(onContentFollowed)
+    val settleScope = rememberCoroutineScope()
     return remember(state) {
         ChromeOffsetScrollBehavior(
             state = state,
@@ -153,6 +177,7 @@ internal fun rememberChromeOffsetScrollBehavior(
                 openAfterRest = { currentOpenAfterRest() },
                 contentShift = { currentContentShift(it) },
                 onContentFollowed = { currentOnContentFollowed(it) },
+                settleScope = settleScope,
             ),
         )
     }

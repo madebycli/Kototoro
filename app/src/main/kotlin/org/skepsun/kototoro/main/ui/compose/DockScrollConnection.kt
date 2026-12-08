@@ -7,6 +7,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * The bottom dock's way out and back with [org.skepsun.kototoro.core.prefs.ChromeScrollBehavior.CLIO].
@@ -25,6 +27,8 @@ internal class DockScrollConnection(
     private val range: () -> Float,
     private val ratio: () -> Float,
     private val enabled: () -> Boolean,
+    /** Where the settle after a fling runs, so it does not hold back the edge effect (see ChromeOffsetScrollConnection). */
+    private val settleScope: CoroutineScope? = null,
 ) : NestedScrollConnection {
 
     /** Bumped by every dragged scroll, so a settle that is running gives way to the finger. */
@@ -58,10 +62,20 @@ internal class DockScrollConnection(
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
         if (!enabled()) return Velocity.Zero
+        val scope = settleScope
+        if (scope == null) {
+            settle()
+        } else {
+            scope.launch { settle() }
+        }
+        return Velocity.Zero
+    }
+
+    private suspend fun settle() {
         val generation = dragGeneration
         val start = offset()
         val target = dockSettleTarget(start, range())
-        if (start == target) return Velocity.Zero
+        if (start == target) return
         AnimationState(initialValue = start).animateTo(
             targetValue = target,
             animationSpec = tween(durationMillis = DOCK_SETTLE_MILLIS, easing = MaterialDecelerateEasing),
@@ -72,7 +86,6 @@ internal class DockScrollConnection(
                 onOffsetChange(value)
             }
         }
-        return Velocity.Zero
     }
 
     companion object {

@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -681,6 +682,7 @@ fun KototoroApp(
     )
     // The dock's pace is its height over the whole measured top chrome, tabs included, as with AppBarLayout.
     val dockAppBarHeightPx = rememberUpdatedState(chromeScrollState.topBarHeightPx.intValue)
+    val dockSettleScope = rememberCoroutineScope()
     val dockScrollConnection = remember {
         DockScrollConnection(
             offset = { bottomNavOffset },
@@ -693,6 +695,7 @@ fun KototoroApp(
                     !isSearchOverlayMounted &&
                     !chromeScrollCoupling.isHeldByContent()
             },
+            settleScope = dockSettleScope,
         )
     }
     SideEffect { chromeScrollCoupling.onContentFollowed = dockScrollConnection::onContentFollowedChrome }
