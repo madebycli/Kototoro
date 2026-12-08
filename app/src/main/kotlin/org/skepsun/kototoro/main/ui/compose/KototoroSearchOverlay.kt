@@ -82,7 +82,10 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.max
+import org.skepsun.kototoro.core.prefs.AppSettings
 import org.skepsun.kototoro.core.prefs.InterfaceStyle
+import org.skepsun.kototoro.core.prefs.observeAsState
+import org.skepsun.kototoro.core.prefs.rememberAppSettings
 import org.skepsun.kototoro.core.ui.theme.LocalInterfaceStyle
 import org.skepsun.kototoro.search.ui.compose.SearchAdvancedValues
 import org.skepsun.kototoro.search.ui.compose.SearchPillTopBar
@@ -431,7 +434,25 @@ fun KototoroSearchOverlay(
                     .statusBarsPadding(),
             ) {
                 val isIosStyle = LocalInterfaceStyle.current == InterfaceStyle.IOS
-                SearchPillTopBar(
+                val isSearchStripField = rememberAppSettings()
+                    .observeAsState(AppSettings.KEY_TOP_BAR_STYLE) { topBarStyle }.value
+                    .effectiveForChrome().isSearchStrip()
+                if (isSearchStripField) SearchStripOverlayBar(
+                    query = query,
+                    onQueryChange = onQueryChanged,
+                    onBackClick = onDismissRequest,
+                    onSubmit = {
+                        keyboardController?.hide()
+                        submitSearch(query)
+                    },
+                    placeholder = if (activeLibraryScope != null) {
+                        stringResource(R.string.library_search_placeholder, libraryTitle)
+                    } else {
+                        stringResource(R.string.search_content)
+                    },
+                    color = searchPillColor(),
+                    fieldModifier = Modifier.focusRequester(focusRequester),
+                ) else SearchPillTopBar(
                     query = query,
                     onQueryChange = onQueryChanged,
                     onBackClick = onDismissRequest,
