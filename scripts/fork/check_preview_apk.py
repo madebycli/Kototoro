@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Checks a fork preview APK before it is handed out.
 
-usage: python3 scripts/fork/check_preview_apk.py <preview.apk>
+usage: python3 scripts/fork/check_preview_apk.py [--app-id ID] <preview.apk>
 
-- package ends in .preview and the app is not debuggable
-- every content provider authority the app declares ends in .preview (resource references resolved), so the
+ID is the expected application id, org.skepsun.kototoro.preview by default (the release builds made in the
+Clio repository use io.github.madebycli.clionext).
+
+- the package is ID and the app is not debuggable
+- every content provider authority the app declares starts with ID (resource references resolved), so the
   preview installs beside a normal Kototoro; entries inside <queries> are lookups, not declarations
 - the sync account type is the preview's own
 Exits with 1 and lists the problems otherwise.
@@ -29,20 +32,27 @@ def run(*args: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    app_id = "org.skepsun.kototoro.preview"
+    if len(args) == 3 and args[0] == "--app-id":
+        app_id = args[1]
+        args = args[2:]
+    if len(args) != 1:
         print(__doc__)
         return 2
-    apk = sys.argv[1]
+    apk = args[0]
     tool = aapt2()
     tree = run(tool, "dump", "xmltree", "--file", "AndroidManifest.xml", apk)
     resources = run(tool, "dump", "resources", apk)
 
     values = {}
+    names = {}
     current = None
     for line in resources.splitlines():
         m = re.match(r"\s*resource (0x[0-9a-f]+) (\S+)", line)
         if m:
             current = m.group(1)
+            names[m.group(2)] = current
             continue
         m = re.match(r'\s*\(\) "(.*)"$', line)
         if m and current and current not in values:
@@ -50,8 +60,8 @@ def main() -> int:
 
     problems = []
     package = re.search(r'package="([^"]+)"', tree)
-    if not package or not package.group(1).endswith(".preview"):
-        problems.append("package is not .preview: " + (package.group(1) if package else "?"))
+    if not package or package.group(1) != app_id:
+        problems.append("package is not " + app_id + ": " + (package.group(1) if package else "?"))
     if re.search(r"debuggable\(0x0101000f\)=\(type 0x12\)0xffffffff", tree):
         problems.append("app is debuggable")
 
@@ -69,11 +79,14 @@ def main() -> int:
             continue
         authority = m.group(1) if m.group(1) is not None else values.get(m.group(2), m.group(2))
         for part in authority.split(";"):
-            if not part.endswith(".preview") and ".preview." not in part:
+            if not part.startswith(app_id + "."):
                 problems.append("provider authority not unique to the preview: " + part)
 
-    account = next((v for v in values.values() if v.startswith("org.kototoro") and v.endswith(".sync")), None)
-    if account is not None and ".preview." not in account:
+    account_id = names.get("string/account_type_sync")
+    account = values.get(account_id) if account_id else None
+    if account is None:
+        problems.append("sync account type not found")
+    elif account in ("org.kototoro.sync", "org.kototoro.debug.sync", "org.kototoro.nightly.sync"):
         problems.append("sync account type not unique to the preview: " + account)
 
     if problems:

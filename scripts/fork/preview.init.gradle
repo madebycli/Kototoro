@@ -1,13 +1,28 @@
 // Fork preview build: ./gradlew --init-script scripts/fork/preview.init.gradle :app:assembleBenchmark
-// The existing benchmark build type (release config, R8, debug signing) gets its own application id
-// and label, so a performance preview installs beside a normal Kototoro. app/build.gradle stays as upstream.
+// The existing benchmark build type (release config, R8) gets its own application id and label, so a
+// performance preview installs beside a normal Kototoro. app/build.gradle stays as upstream.
+//
+// Without properties: application id org.skepsun.kototoro.preview, debug signing (local test builds).
+// -PforkAppId=io.github.madebycli.clionext: that application id with the resources in
+// scripts/fork/clionext-res (used by the release workflow in the Clio repository).
+// -PRELEASE_STORE_FILE=... (with the other RELEASE_* properties app/build.gradle reads): the preview is
+// signed with that key instead of the debug key.
 allprojects { p ->
     if (p.path != ':app') return
     p.afterEvaluate {
         def android = p.extensions.getByName('android')
         def bt = android.buildTypes.findByName('benchmark')
         if (bt == null) return
-        bt.applicationIdSuffix = '.preview'
-        android.sourceSets.benchmark.res.srcDirs += p.rootProject.file('scripts/fork/preview-res')
+        def appId = p.findProperty('forkAppId')
+        if (appId) {
+            android.defaultConfig.applicationId = appId
+            android.sourceSets.benchmark.res.srcDirs += p.rootProject.file('scripts/fork/clionext-res')
+        } else {
+            bt.applicationIdSuffix = '.preview'
+            android.sourceSets.benchmark.res.srcDirs += p.rootProject.file('scripts/fork/preview-res')
+        }
+        if (p.hasProperty('RELEASE_STORE_FILE')) {
+            bt.signingConfig = android.signingConfigs.release
+        }
     }
 }

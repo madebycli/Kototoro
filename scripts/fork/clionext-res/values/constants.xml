@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release preview (application id io.github.madebycli.clionext) installs beside a normal Kototoro and
+     beside the local test previews: every name Android requires to be unique per device gets its own value. -->
+<resources>
+	<string name="account_type_sync" translatable="false">io.github.madebycli.clionext.sync</string>
+	<string name="sync_authority_history" translatable="false">io.github.madebycli.clionext.history</string>
+	<string name="sync_authority_favourites" translatable="false">io.github.madebycli.clionext.favourites</string>
+</resources>
