@@ -383,10 +383,22 @@ fun KototoroSearchOverlay(
         label = "search_overlay_corner_radius",
     ) { isVisible -> if (isVisible) 0.dp else style.collapsedCornerRadius }
     val suggestionsAlpha = ((progress - 0.28f) / 0.72f).coerceIn(0f, 1f)
+    // Fork: in the search strip the open search grows out of the strip's field (SearchStripOverlayMotion).
+    val isSearchStripField = rememberAppSettings()
+        .observeAsState(AppSettings.KEY_TOP_BAR_STYLE) { topBarStyle }.value
+        .effectiveForChrome().isSearchStrip()
+    val stripMotion = rememberSearchStripOverlayMotion(transition)
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (isSearchStripField) Modifier.searchStripOverlayOrigin(stripMotion) else Modifier),
     ) {
+        val stripFieldRect = remember(statusBarPadding, constraints.maxWidth) {
+            { d: androidx.compose.ui.unit.Density ->
+                searchStripFieldRect(d, with(d) { statusBarPadding.toPx() }, constraints.maxWidth.toFloat())
+            }
+        }
         val panelHeight by transition.animateDp(
             transitionSpec = {
                 tween(
@@ -406,7 +418,11 @@ fun KototoroSearchOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.24f * progress))
+                .background(
+                    MaterialTheme.colorScheme.scrim.copy(
+                        alpha = 0.24f * if (isSearchStripField) stripMotion.scrim else progress,
+                    ),
+                )
                 // A background is visual-only and does not enter Compose's hit-test
                 // chain. Consume the whole scrim so empty search areas cannot
                 // forward taps or drags to the screen underneath.
@@ -419,24 +435,29 @@ fun KototoroSearchOverlay(
                 },
         )
         Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .height(panelHeight)
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(style.panelContainerColor)
+            modifier = if (isSearchStripField) {
+                Modifier
+                    .fillMaxSize()
+                    .searchStripOverlaySurface(stripMotion, stripFieldRect)
+                    .background(style.panelContainerColor)
+            } else {
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding)
+                    .height(panelHeight)
+                    .clip(RoundedCornerShape(cornerRadius))
+                    .background(style.panelContainerColor)
+            }
                 .then(if (isTvPresentation) Modifier.focusGroup() else Modifier),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (isSearchStripField) Modifier.searchStripOverlayHeader(stripMotion, stripFieldRect) else Modifier)
                     .statusBarsPadding(),
             ) {
                 val isIosStyle = LocalInterfaceStyle.current == InterfaceStyle.IOS
-                val isSearchStripField = rememberAppSettings()
-                    .observeAsState(AppSettings.KEY_TOP_BAR_STYLE) { topBarStyle }.value
-                    .effectiveForChrome().isSearchStrip()
                 if (isSearchStripField) SearchStripOverlayBar(
                     query = query,
                     onQueryChange = onQueryChanged,
@@ -452,6 +473,7 @@ fun KototoroSearchOverlay(
                     },
                     color = searchPillColor(),
                     fieldModifier = Modifier.focusRequester(focusRequester),
+                    backArrowShown = { stripMotion.backArrowShown },
                 ) else SearchPillTopBar(
                     query = query,
                     onQueryChange = onQueryChanged,
@@ -502,7 +524,9 @@ fun KototoroSearchOverlay(
                                 .resolveLanguagePresetId(activeLanguagePresetId)
                         }?.title,
                     ),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (isSearchStripField) Modifier.searchStripOverlayContent(stripMotion) else Modifier),
                     scopeLabel = libraryScope?.let { stringResource(R.string.library_search_scope_chip, libraryTitle) },
                     scopeSelected = activeLibraryScope != null,
                     onScopeClick = {
@@ -512,7 +536,9 @@ fun KototoroSearchOverlay(
                 )
             }
             HorizontalDivider(
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .then(if (isSearchStripField) Modifier.searchStripOverlayContent(stripMotion) else Modifier),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f),
             )
             SuggestionList(
@@ -544,7 +570,11 @@ fun KototoroSearchOverlay(
                 } else {
                     null
                 },
-                modifier = Modifier.graphicsLayer { alpha = suggestionsAlpha },
+                modifier = if (isSearchStripField) {
+                    Modifier.searchStripOverlayContent(stripMotion)
+                } else {
+                    Modifier.graphicsLayer { alpha = suggestionsAlpha }
+                },
                 onRecentQueryClick = { recentQuery ->
                     onQueryChanged(recentQuery)
                     submitSearch(recentQuery)

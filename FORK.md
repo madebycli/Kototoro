@@ -36,11 +36,13 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | `core/prefs/TopBarStyle.kt` | Einträge `SEARCH_STRIP`, `SEARCH_STRIP_FLOATING` |
 | `main/ui/compose/KototoroApp.kt` | Scroll-Verhalten der Leiste (`rememberChromeOffsetScrollBehavior`), Einklapp-Range, `ChromeScrollCoupling`, Workbench-Button und -Dropdown statt Rand-Griff und Seitenschublade, `DockScrollConnection` und Überspringen der alten Dock-Logik im Modus `CLIO` |
 | `main/ui/compose/KototoroAppTopChrome.kt` | Durchreichen von Strip-Offset/Range/Workbench-Button |
-| `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails` |
+| `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails`; im Search-Strip nehmen alle Aktions-Icons die Feldfarbe (`actionTint`) |
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
 | `explore/ui/compose/ExploreHostScreen.kt` | Zeile `KeepBrowseListAtTopWhenHeroArrives(...)`: Liste bleibt oben, wenn der Empfehlungs-Kopf nachlädt |
 | `main/ui/compose/KototoroApp.kt` (Pin-Bedingung) | Ein Seiten-Umschalter (Erkunden) hält die Leiste im Search-Strip nicht mehr fest |
 | `main/ui/compose/KototoroApp.kt` (Override-Auflösung) | Im Search-Strip zeigt die Leiste die zuletzt gemeldeten Tabs einer Seite, bis die Seite sie neu meldet (`RouteTopBarLayoutMemory`); verhindert den Höhensprung beim Tab-Wechsel |
+| `main/ui/compose/MainShellScene.kt` | `rememberLeavingEntryPadding(...)` beim Seiten-Eintrag: Eine ausblendende Tab-Seite behält ihren Abstand, statt beim Tab-Wechsel nach oben zu rutschen |
+| `core/prefs/AppSettings.kt` | Standardwerte für Neuinstallationen: Oberflächenstil Material, Leistenstil `SEARCH_STRIP`, Schrift Google Sans (beide Schrift-Presets); Test `AppSettingsAppearanceDefaultsTest` angepasst |
 | `main/ui/compose/KototoroSearchOverlay.kt` | Im Search-Strip `SearchStripOverlayBar` statt `SearchPillTopBar` |
 | `settings/sources/unified/UnifiedSourcesActivity.kt`, `UnifiedSourcesScreenBody.kt`, `settings/SettingsActivity.kt` (zweiter Einstieg) | Im Search-Strip `UnifiedSourcesStripHeader` (Tabs + Filter-Menüs) statt Kapsel-Tabs und Chip-Reihen |
 | `space/ui/SpaceSwitcher.kt`, `settings/compose/SpacesSettingsScreen.kt` | Standard-Icons der eingebauten Bereiche Manga (`ic_read`) und Roman (`ic_space_novel`) |
@@ -54,7 +56,7 @@ Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchSt
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
 `explore/ui/compose/BrowseHeroTopAnchor.kt`, `main/ui/compose/SearchStripOverlayBar.kt`,
-`main/ui/compose/RouteTopBarLayoutMemory.kt`, `settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
+`main/ui/compose/RouteTopBarLayoutMemory.kt`, `main/ui/compose/LeavingEntryPadding.kt`, `settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,
 `res/values*/strings_search_strip.xml`, `res/values*/strings_chrome_scroll.xml` und die zugehörigen Tests.
 

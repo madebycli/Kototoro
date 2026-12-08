@@ -340,7 +340,10 @@ fun MainShellScene(
                             mainNavState = mainNavState,
                             appRouter = appRouter,
                             rootView = rootView,
-                            contentPadding = contentPadding,
+                            contentPadding = rememberLeavingEntryPadding(
+                                isLeaving = key is TopLevelNavKey && key != mainNavState.selectedTopLevel,
+                                padding = contentPadding,
+                            ),
                             bottomBarOffsetPx = bottomBarOffsetPx,
                             bottomBarHeightPx = bottomBarHeightPx,
                             pageSaveHelper = pageSaveHelper,

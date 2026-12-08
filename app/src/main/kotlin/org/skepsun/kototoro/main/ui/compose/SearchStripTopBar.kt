@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -245,7 +247,8 @@ internal fun SearchStripFieldRow(
             shadowElevation = if (floating) FloatingElevation else 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(SearchBarHeight),
+                .height(SearchBarHeight)
+                .onGloballyPositioned { SearchStripFieldAnchor.boundsInRoot = it.boundsInRoot() },
         ) {
             Row(
                 // Expressive SearchBar: 4 dp end padding after the menu buttons.

@@ -560,7 +560,8 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
     var interfaceStyle: InterfaceStyle
         get() = prefs.getEnumValue(
             KEY_INTERFACE_STYLE,
-            InterfaceStyle.IOS,
+            // Fork: fresh installs start in the Material style.
+            InterfaceStyle.MATERIAL_3_EXPRESSIVE,
         ).normalized()
         set(value) {
             val normalizedValue = value.normalized()
@@ -581,11 +582,11 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         }
 
     var appFontPreset: AppFontPreset
-        get() = prefs.getEnumValue(KEY_APP_FONT_PRESET, AppFontPreset.INTER)
+        get() = prefs.getEnumValue(KEY_APP_FONT_PRESET, AppFontPreset.GOOGLE_SANS) // Fork: Google Sans by default
         set(value) = prefs.edit { putEnumValue(KEY_APP_FONT_PRESET, value) }
 
     var expressiveAppFontPreset: AppFontPreset
-        get() = prefs.getEnumValue(KEY_EXPRESSIVE_APP_FONT_PRESET, AppFontPreset.INTER)
+        get() = prefs.getEnumValue(KEY_EXPRESSIVE_APP_FONT_PRESET, AppFontPreset.GOOGLE_SANS) // Fork: Google Sans by default
         set(value) = prefs.edit { putEnumValue(KEY_EXPRESSIVE_APP_FONT_PRESET, value) }
 
     var navHeight: Int
@@ -3076,7 +3077,7 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         set(value) = prefs.edit { putEnumValue(KEY_CARD_PROGRESS_STYLE, value) }
 
     var topBarStyle: TopBarStyle
-        get() = prefs.getEnumValue(KEY_TOP_BAR_STYLE, TopBarStyle.EXPANDED_SEARCH)
+        get() = prefs.getEnumValue(KEY_TOP_BAR_STYLE, TopBarStyle.SEARCH_STRIP) // Fork: search strip by default
         set(value) = prefs.edit { putEnumValue(KEY_TOP_BAR_STYLE, value) }
 
     var favoritesTabsPosition: FavoritesTabsPosition

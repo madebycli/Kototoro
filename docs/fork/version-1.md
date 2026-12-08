@@ -100,6 +100,30 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 - [x] Emulator at Pixel 9 size with Android 17.
 - [ ] Name of the app on the phone (open).
 
+## Live test 3 (owner's phone, video analysed frame by frame)
+
+- [x] Tab switch jump, measured in the owner's screen recording (60 fps): History → Favourites, the
+      History content jumped 42 px up in the first frame of the switch, before the cross-fade began;
+      Explore → Feed, frame 227 drops the Sources/Discover row and frame 228 moves the still visible
+      Explore page up by that row's height. Cause: every page reads one content padding, and the bar
+      switches to the selected tab at once. Fix: the page that fades out keeps its last padding
+      (`LeavingEntryPadding.kt`). Not yet checked on the emulator.
+- [x] Defaults for fresh installs: Material style, search strip, Google Sans (was iOS style, expanded
+      search, Inter).
+- [x] Top bar icons: the menu and extra actions were drawn in `onSurface` (RGB 231/229/241 in the video),
+      the filter and type buttons in `onSurfaceVariant` (171/171/185). In the search strip all take the
+      field's icon colour now.
+- [x] Opening the search in the strip: the surface grows out of the strip's field, after the Material
+      Components SearchView that Clio uses (timings read from the library: 300 ms open, 250 ms close,
+      content fades in after 75 ms over 150 ms and scales from 95 %). No Clio code involved. Not yet
+      checked on the emulator.
+- [ ] Gap under the tabs when the bar is folded and another tab or page is opened (owner's screenshots of
+      Favourites and Explore → Sources). Cause: the content padding stays at the full bar height while
+      the bar is folded. Approach to be agreed.
+- [ ] Overscroll at the top/bottom edge stutters; pull to refresh on Explore misbehaves with the folding
+      bar (video requested).
+- [ ] Remove the in-app update check (owner's request); scope to be agreed.
+
 ## Done (with evidence)
 
 - Preview installs beside the original app: the old build failed with

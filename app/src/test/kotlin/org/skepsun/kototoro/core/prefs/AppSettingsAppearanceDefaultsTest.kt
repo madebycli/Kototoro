@@ -62,12 +62,22 @@ class AppSettingsAppearanceDefaultsTest {
 		settings.panoramaTopOpacity shouldBe 90
 	}
 
+	// Fork: Google Sans instead of Inter.
 	@Test
-	fun `interface font presets default to Inter`() {
+	fun `interface font presets default to Google Sans`() {
 		val settings = AppSettings(context)
 
-		settings.appFontPreset shouldBe AppFontPreset.INTER
-		settings.expressiveAppFontPreset shouldBe AppFontPreset.INTER
+		settings.appFontPreset shouldBe AppFontPreset.GOOGLE_SANS
+		settings.expressiveAppFontPreset shouldBe AppFontPreset.GOOGLE_SANS
+	}
+
+	// Fork: fresh installs start in the Material style with the search strip.
+	@Test
+	fun `fresh install uses the Material style with the search strip`() {
+		val settings = AppSettings(context)
+
+		settings.interfaceStyle shouldBe InterfaceStyle.MATERIAL_3_EXPRESSIVE
+		settings.topBarStyle shouldBe TopBarStyle.SEARCH_STRIP
 	}
 
 	@Test

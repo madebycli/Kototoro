@@ -308,6 +308,12 @@ fun KototoroTopBar(
     // their state stay here either way.
     // [shownOptional]: how many optional buttons stay in the bar; the others are entries of ⋮.
     val actionButtons: @Composable (Int) -> Unit = { shownOptional ->
+        // Fork: inside the search strip every action takes the field's icon colour, like the filter chips.
+        val actionTint = if (topBarStyle.isSearchStrip()) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
         val contentTypeFolded = sourceTagFilterSlot > contentTypeFilterSlot && contentTypeFilterSlot >= shownOptional
         val sourceTagFolded = optionalButtonCount > sourceTagFilterSlot && sourceTagFilterSlot >= shownOptional
         val foldedActions = extraSegmentedActions.drop(shownOptional)
@@ -319,7 +325,7 @@ fun KototoroTopBar(
                 modifier = Modifier.tvDownFocusLink(contentDownFocus),
                 size = topBarControlHeight,
                 iconSize = topBarIconSize,
-                inactiveTint = MaterialTheme.colorScheme.onSurface,
+                inactiveTint = actionTint,
             )
         }
         if (effectiveContentTypeFilterVisible && !contentTypeFolded) {
@@ -378,7 +384,7 @@ fun KototoroTopBar(
                     badge = isAppUpdateAvailable,
                     size = topBarControlHeight,
                     iconSize = topBarIconSize,
-                    inactiveTint = MaterialTheme.colorScheme.onSurface,
+                    inactiveTint = actionTint,
                 )
                 GlassDropdownMenu(
                     expanded = isMoreMenuExpanded,
