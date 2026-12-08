@@ -106,6 +106,9 @@ Preview (Performance-Build, eigene App-ID `org.skepsun.kototoro.preview`):
 
 Dateiname beim Weitergeben: `Kototoro-Preview-<kurzer-commit>-arm64-v8a.apk`, dazu SHA-256.
 Prüfen mit `aapt2 dump badging` (Paket `.preview`, kein `debuggable`) und `apksigner verify`.
+Außerdem: `python3 scripts/fork/check_preview_apk.py <apk>` muss `OK` melden. Es prüft, dass alle eigenen
+Provider-Authorities und der Sync-Konto-Typ auf `.preview` enden (Ressourcen-Verweise aufgelöst), sonst lässt sich
+die Preview nicht neben der normalen App installieren („App nicht installiert“).
 
 GitHub-Release nur, wenn Signier-Secrets im Fork existieren (Workflow-Log von `release.yml`/`nightly.yml`
 zeigt, ob `KEYSTORE_BASE64` gesetzt ist). Sonst APK direkt weitergeben und das so sagen.

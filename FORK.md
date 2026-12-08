@@ -84,6 +84,12 @@ Die Schritt-für-Schritt-Anleitung ist der Skill `.claude/skills/fork-upstream-u
   installierbar ist:
   `./gradlew --init-script scripts/fork/preview.init.gradle :app:assembleBenchmark`
   (APK unter `app/build/outputs/apk/benchmark/`, fürs Handy `app-arm64-v8a-benchmark.apk`).
+- Die Preview muss neben der normalen App installierbar sein. Alles, was Android geräteweit eindeutig
+  verlangt (Content-Provider-Authorities, Sync-Konto-Typ), bekommt in `scripts/fork/preview-res/values/constants.xml`
+  einen eigenen `.preview`-Wert, wie es Upstream für Debug und Nightly macht. Gleiche Namen lassen die
+  Installation mit „App nicht installiert“ scheitern. Prüfen mit `python3 scripts/fork/check_preview_apk.py <apk>`
+  (muss `OK` melden).
+  Kommt upstream ein neuer Provider mit festem Namen dazu, hier ergänzen.
 - `profileable` ist gesetzt (Perfetto/Systrace möglich). `android.util.Log`-Ausgaben bleiben erhalten,
   Stellen hinter `BuildConfig.DEBUG` sind in Performance-Builds aus.
 - GitHub-Releases setzen Signierschlüssel voraus (`KEYSTORE_BASE64` usw. in den Repo-Secrets). Solange

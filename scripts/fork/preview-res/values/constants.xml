@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preview installs beside a normal Kototoro: every name Android requires to be unique per device gets
+     its own value, as the debug and nightly variants do. Same names would make the install fail
+     ("App not installed"). -->
+<resources>
+	<string name="account_type_sync" translatable="false">org.kototoro.preview.sync</string>
+	<string name="sync_authority_history" translatable="false">org.skepsun.kototoro.preview.history</string>
+	<string name="sync_authority_favourites" translatable="false">org.skepsun.kototoro.preview.favourites</string>
+</resources>
