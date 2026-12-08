@@ -970,8 +970,11 @@ fun KototoroApp(
     val hasSelectionTopChrome =
         effectiveTopBarOverrideState is ExploreSourceSelectionTopBarState ||
             effectiveTopBarOverrideState is ContentSelectionTopBarOverrideState
-    val shouldKeepTopBarPinned = layeredTopBarOverrideState?.keepTopBarPinned == true ||
-        topSegmentedSwitcherState != null
+    // The search strip keeps its tabs when the field folds away, so a page switcher there does not pin the bar.
+    val shouldKeepTopBarPinned = (
+        layeredTopBarOverrideState?.keepTopBarPinned == true ||
+            topSegmentedSwitcherState != null
+        ) && !topBarStyle.effectiveForChrome().isSearchStrip()
     val shouldUseMaterialTopBarScroll = shouldShowChrome && !hasSelectionTopChrome && !shouldKeepTopBarPinned
     val isChromeOffsetFromCurrentDestination =
         offsetDestinationRoute == currentDestinationRoute && offsetDestinationOwnerKey == currentTopBarOwnerKey
