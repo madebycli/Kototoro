@@ -898,10 +898,10 @@ private fun SpaceEditorDialog(
 }
 
 private fun SpaceContext.iconRes(): Int = when {
-    id == BuiltInSpaces.Novel || kind == SpaceKind.NOVEL -> R.drawable.ic_content_novel
+    id == BuiltInSpaces.Novel || kind == SpaceKind.NOVEL -> R.drawable.ic_space_novel
     id == BuiltInSpaces.Anime || kind == SpaceKind.ANIME -> R.drawable.ic_content_video
     kind == SpaceKind.ALL -> R.drawable.ic_filter_content_type
-    else -> R.drawable.ic_content_manga
+    else -> R.drawable.ic_read
 }
 
 private fun SpaceContext.iconTone(): SettingsIconTone = when {
