@@ -67,6 +67,9 @@ what is still open, so work does not depend on chat history. Rules for the fork 
       moves the content's top inset. In the search-strip style the bar now keeps the page's last tabs until
       the page reports again (`RouteTopBarLayoutMemory`). The first visit after app start still has the gap.
       Not measured frame by frame: the emulator runs without CPU acceleration and needs seconds per frame.
+      Spot check on the Pixel 9 right after tapping Explore from Favourites: the bar already shows the
+      Explore tabs while the Favourites content is still on screen, and the tab row ends at 457 px in both
+      states, so the content does not move. Before the change that frame had no tabs at all.
 - [x] Explore: let the search field fold away on scroll in the search-strip style (`37db10864`, to be
       checked on the emulator).
 - [x] Search overlay field: same size and position as the top bar field (`b72fc939f`). Checked on the
@@ -74,7 +77,7 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 - [x] Extension management: Clio-like tabs and filter dropdowns (`810b1ca00`). On the Pixel 9 the page
       opened from Explore still showed the capsule tabs above the new tabs: that entry point lives in
       `SettingsActivity` and lacked the hook. Fixed; the empty divider in a filter menu without options
-      is gone too. Tabs, counters and the content-type dropdown checked; repository filter, badge and a
+      is gone too. Both checked on the Pixel 9 (`5bd36128d`). Tabs, counters and the content-type dropdown checked; repository filter, badge and a
       long list not yet, because the emulator could not load a repository (15 s fetch timeout without
       CPU acceleration).
 - [ ] Repository filter: allow several repositories at once? (asked; today one at a time)
