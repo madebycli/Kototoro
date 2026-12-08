@@ -286,7 +286,7 @@ private fun FilterMenu(
                     if (!multiple) expanded = false
                 },
             )
-            HorizontalDivider()
+            if (options.isNotEmpty()) HorizontalDivider()
             options.forEach { option ->
                 FilterMenuRow(
                     text = option.label,

@@ -40,8 +40,9 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
 | `explore/ui/compose/ExploreHostScreen.kt` | Zeile `KeepBrowseListAtTopWhenHeroArrives(...)`: Liste bleibt oben, wenn der Empfehlungs-Kopf nachlädt |
 | `main/ui/compose/KototoroApp.kt` (Pin-Bedingung) | Ein Seiten-Umschalter (Erkunden) hält die Leiste im Search-Strip nicht mehr fest |
+| `main/ui/compose/KototoroApp.kt` (Override-Auflösung) | Im Search-Strip zeigt die Leiste die zuletzt gemeldeten Tabs einer Seite, bis die Seite sie neu meldet (`RouteTopBarLayoutMemory`); verhindert den Höhensprung beim Tab-Wechsel |
 | `main/ui/compose/KototoroSearchOverlay.kt` | Im Search-Strip `SearchStripOverlayBar` statt `SearchPillTopBar` |
-| `settings/sources/unified/UnifiedSourcesActivity.kt`, `UnifiedSourcesScreenBody.kt` | Im Search-Strip `UnifiedSourcesStripHeader` (Tabs + Filter-Menüs) statt Kapsel-Tabs und Chip-Reihen |
+| `settings/sources/unified/UnifiedSourcesActivity.kt`, `UnifiedSourcesScreenBody.kt`, `settings/SettingsActivity.kt` (zweiter Einstieg) | Im Search-Strip `UnifiedSourcesStripHeader` (Tabs + Filter-Menüs) statt Kapsel-Tabs und Chip-Reihen |
 | `space/ui/SpaceSwitcher.kt`, `settings/compose/SpacesSettingsScreen.kt` | Standard-Icons der eingebauten Bereiche Manga (`ic_read`) und Roman (`ic_space_novel`) |
 | `space/ui/SpaceSwitcher.kt` | `SpaceSidekickCardContent`, `rememberSidekickCoverRequest` `internal` statt `private` (für das Dropdown) |
 | `settings/compose/SpacesSettingsScreen.kt` | Griff-Position im Search-Strip ausgeblendet (`switcherHandleShown`) |
@@ -53,7 +54,7 @@ Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchSt
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
 `explore/ui/compose/BrowseHeroTopAnchor.kt`, `main/ui/compose/SearchStripOverlayBar.kt`,
-`settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
+`main/ui/compose/RouteTopBarLayoutMemory.kt`, `settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,
 `res/values*/strings_search_strip.xml`, `res/values*/strings_chrome_scroll.xml` und die zugehörigen Tests.
 

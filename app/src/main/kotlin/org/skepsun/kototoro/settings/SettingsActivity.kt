@@ -151,6 +151,7 @@ import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesActivity
 import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesDeepLink
 import org.skepsun.kototoro.settings.sources.unified.UNIFIED_SOURCES_TAB_COUNT
 import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesTopBarTabs
+import org.skepsun.kototoro.settings.sources.unified.unifiedSourcesUseStripHeader
 import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesToolbarActions
 import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesActionCapsule
 import org.skepsun.kototoro.settings.sources.unified.UnifiedSourcesSearchTopBar
@@ -1574,9 +1575,14 @@ class SettingsActivity :
                         modifier = modifier,
                     )
                 }
+                val stripHeader = unifiedSourcesUseStripHeader()
                 RenderComposeSection(
-                    title = null,
-                    titleContent = if (!unifiedSourcesSearchActive) {
+                    title = if (stripHeader && !unifiedSourcesSearchActive) {
+                        stringResource(R.string.extension_management)
+                    } else {
+                        null
+                    },
+                    titleContent = if (!unifiedSourcesSearchActive && !stripHeader) {
                         {
                             UnifiedSourcesTopBarTabs(
                                 pagerState = pagerState,

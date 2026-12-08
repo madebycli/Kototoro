@@ -622,6 +622,7 @@ fun KototoroApp(
     val chromeSharedTransitionScope by chromeState.chromeSharedTransitionScope
     var rootContentBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val routeTopBarOverrideStates = remember { mutableStateMapOf<String, TopBarOverrideState>() }
+    val routeTopBarLayoutMemory = remember { RouteTopBarLayoutMemory() }
     val routeContextualMenuActions = remember { mutableStateMapOf<String, List<KototoroTopBarMenuAction>>() }
     var globalTopBarOverrideState by remember { mutableStateOf<TopBarOverrideState?>(null) }
     var offsetDestinationRoute by chromeScrollState.offsetDestinationRoute
@@ -955,7 +956,10 @@ fun KototoroApp(
     val displaySection = chromeTopLevelKey.displaySection()
     val gridSize = displaySection?.let { displayPrefs.sectionGridSizes.getValue(it) } ?: displayPrefs.gridSize
     val resolvedTopBarOverrideState = chromeTopBarOwnerKey
-        ?.let(routeTopBarOverrideStates::get)
+        ?.let { owner ->
+            routeTopBarOverrideStates[owner]
+                ?: routeTopBarLayoutMemory.recall(owner).takeIf { topBarStyle.effectiveForChrome().isSearchStrip() }
+        }
         ?: globalTopBarOverrideState
     val layeredTopBarOverrideState = resolvedTopBarOverrideState as? LayeredTopBarOverrideState
     val topTabsOverrideState = layeredTopBarOverrideState?.tabsState ?: (resolvedTopBarOverrideState as? CompactTabsTopBarOverrideState)
@@ -1651,6 +1655,7 @@ fun KototoroApp(
                                                         // (~620 frames per idle 5s on an untouched history screen;
                                                         // see overrideStateEquivalent).
                                                         routeTopBarOverrideStates[ownerRoute] = state
+                                                        routeTopBarLayoutMemory.keep(ownerRoute, state)
                                                     }
                                                 }
                                                 else -> {

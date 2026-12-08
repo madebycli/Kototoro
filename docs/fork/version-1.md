@@ -62,12 +62,25 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 ## Open work
 
 - [ ] Explore tabs appear after the page: content first sits low, then jumps up (seen by the owner).
+      Likely cause, found in the code: a page reports its tabs from a SideEffect and clears them when it
+      leaves, so on every return the bar is drawn one frame without tabs, measures a different height and
+      moves the content's top inset. In the search-strip style the bar now keeps the page's last tabs until
+      the page reports again (`RouteTopBarLayoutMemory`). The first visit after app start still has the gap.
+      Not measured frame by frame: the emulator runs without CPU acceleration and needs seconds per frame.
 - [x] Explore: let the search field fold away on scroll in the search-strip style (`37db10864`, to be
       checked on the emulator).
-- [x] Search overlay field: same size and position as the top bar field (`b72fc939f`, to be checked).
-- [x] Extension management: Clio-like tabs and filter dropdowns (`810b1ca00`, to be checked).
+- [x] Search overlay field: same size and position as the top bar field (`b72fc939f`). Checked on the
+      Pixel 9 emulator: both fields span x 42 to 1037 px and y 184 to 330 px.
+- [x] Extension management: Clio-like tabs and filter dropdowns (`810b1ca00`). On the Pixel 9 the page
+      opened from Explore still showed the capsule tabs above the new tabs: that entry point lives in
+      `SettingsActivity` and lacked the hook. Fixed; the empty divider in a filter menu without options
+      is gone too. Tabs, counters and the content-type dropdown checked; repository filter, badge and a
+      long list not yet, because the emulator could not load a repository (15 s fetch timeout without
+      CPU acceleration).
 - [ ] Repository filter: allow several repositories at once? (asked; today one at a time)
-- [ ] Workbench pop-up: background must not react while scrolling the pop-up (to be checked).
+- [x] Workbench pop-up: background must not react while scrolling the pop-up (`93e9978d8`). Checked on
+      the Pixel 9 with seven spaces: five cards plus part of the sixth, slow and fast swipes scroll the
+      list to both ends, the top bar, the content and the dock behind it stay put.
 - [ ] Landscape: setting "Allow landscape", off by default; tablets/TV keep Kototoro's behaviour (proposed,
       awaiting the owner's answer).
 - [x] Favourites: gap between the search field and the tabs, measured on the 1080x2400 emulator
