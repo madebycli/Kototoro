@@ -70,8 +70,11 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 - [ ] Workbench pop-up: background must not react while scrolling the pop-up (to be checked).
 - [ ] Landscape: setting "Allow landscape", off by default; tablets/TV keep Kototoro's behaviour (proposed,
       awaiting the owner's answer).
-- [ ] Favourites: check whether the gap between the search field and the tabs grew compared to the
-      original app.
+- [x] Favourites: gap between the search field and the tabs, measured on the 1080x2400 emulator
+      (420 dpi): the field ends at 317 px in both apps; the tab indicator ends at 485 px in Clio and at
+      442 px in the fork. The fork's gap is 43 px (about 16 dp) *smaller*, because the classic strip has no
+      margin between field and tabs while Clio keeps the search bar's 16 dp margin. Whether to match Clio
+      is the owner's call.
 - [x] Built-in space icons: Clio's toggle icons for Manga and Novel (`27e8f6111`).
 - [x] Colour mode "Clio Expressive": compared, identical, dropped.
 - [ ] Stutter on Discover / Extensions (#7): the Explore hero has a perpetual background animation
