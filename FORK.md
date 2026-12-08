@@ -38,6 +38,7 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | `main/ui/compose/KototoroAppTopChrome.kt` | Durchreichen von Strip-Offset/Range/Workbench-Button |
 | `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails` |
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
+| `explore/ui/compose/ExploreHostScreen.kt` | Zeile `KeepBrowseListAtTopWhenHeroArrives(...)`: Liste bleibt oben, wenn der Empfehlungs-Kopf nachlädt |
 | `space/ui/SpaceSwitcher.kt` | `SpaceSidekickCardContent`, `rememberSidekickCoverRequest` `internal` statt `private` (für das Dropdown) |
 | `settings/compose/SpacesSettingsScreen.kt` | Griff-Position im Search-Strip ausgeblendet (`switcherHandleShown`) |
 | `core/ui/compose/KototoroLoadingIndicator.kt` | Pull-to-Refresh: Indikator-Position, Halten der Leiste |
@@ -47,6 +48,7 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchStripWorkbenchButton.kt`, `space/ui/SpaceWorkbenchDropdown.kt`,
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
+`explore/ui/compose/BrowseHeroTopAnchor.kt`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,
 `res/values*/strings_search_strip.xml`, `res/values*/strings_chrome_scroll.xml` und die zugehörigen Tests.
 

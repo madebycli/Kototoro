@@ -330,6 +330,7 @@ fun KototoroExploreHostRoute(
         heroItemCount = heroItems.size,
         isDiscoverLoading = isDiscoverLoading,
     )
+    KeepBrowseListAtTopWhenHeroArrives(listState, shouldShowBrowseHero)
     val isBrowseContentReady = sources.isNotEmpty() ||
         heroItems.isNotEmpty() ||
         showcaseRows.isNotEmpty() ||
