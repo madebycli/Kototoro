@@ -111,8 +111,6 @@ import org.skepsun.kototoro.parsers.util.await
 import org.skepsun.kototoro.reader.translate.data.OnnxModelManager
 import org.skepsun.kototoro.scrobbling.common.ui.ScrobblerAuthHelper
 import org.skepsun.kototoro.settings.about.AboutSettingsRoute
-import org.skepsun.kototoro.settings.about.AboutSettingsViewModel
-import org.skepsun.kototoro.settings.about.AppUpdateActivity
 import org.skepsun.kototoro.settings.about.changelog.ChangelogRoute
 import org.skepsun.kototoro.settings.about.changelog.ChangelogViewModel
 import org.skepsun.kototoro.settings.compose.SourcesSettingsPage
@@ -263,7 +261,6 @@ class SettingsActivity :
         }
 
     private val viewModel: SettingsSearchViewModel by viewModels()
-    private val aboutSettingsViewModel: AboutSettingsViewModel by viewModels()
     private val periodicalBackupSettingsViewModel: PeriodicalBackupSettingsViewModel by viewModels()
     private val discordSettingsViewModel: DiscordSettingsViewModel by viewModels()
     private val sourcesSettingsViewModel: SourcesSettingsViewModel by viewModels()
@@ -1052,7 +1049,7 @@ class SettingsActivity :
             SettingsDestination.ProxySettings -> getString(R.string.proxy)
             SettingsDestination.NavConfigSettings -> getString(R.string.main_screen_sections)
             SettingsDestination.ChangelogSettings -> getString(R.string.changelog)
-            SettingsDestination.AboutSettings -> getString(R.string.help_and_feedback)
+            SettingsDestination.AboutSettings -> getString(R.string.about_app)
             is SettingsDestination.SourceSettings -> resolveSourceSettingsTitle(
                 intent.getStringExtra(AppRouter.KEY_SOURCE_TITLE),
                 org.skepsun.kototoro.core.model.ContentSource(destination.sourceName).getTitle(this),
@@ -1479,13 +1476,8 @@ class SettingsActivity :
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            SettingsDestination.AboutSettings -> RenderComposeSection(title = getString(R.string.help_and_feedback)) {
+            SettingsDestination.AboutSettings -> RenderComposeSection(title = getString(R.string.about_app)) {
                 AboutSettingsRoute(
-                    settings = kototoroAppSettings,
-                    viewModel = aboutSettingsViewModel,
-                    onCheckUpdate = {
-                        startActivity(Intent(this, AppUpdateActivity::class.java))
-                    },
                     onChangelogClick = {
                         openDestination(SettingsDestination.ChangelogSettings, null, false)
                     },
@@ -2266,7 +2258,7 @@ class SettingsActivity :
         val title = when (key) {
             org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_WEBLATE -> getString(R.string.about_app_translation_summary)
             org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_GITHUB -> getString(R.string.source_code)
-            org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_DONATE -> getString(R.string.about_donate)
+            org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_DONATE -> getString(R.string.about_support_upstream)
             org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_AFDIAN -> getString(R.string.about_donate_afdian)
             org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_MANUAL -> getString(R.string.user_manual)
             org.skepsun.kototoro.core.prefs.AppSettings.KEY_LINK_DISCORD -> getString(R.string.about_discord)

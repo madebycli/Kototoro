@@ -31,7 +31,6 @@ import org.skepsun.kototoro.core.image.AvifAnimationDeviceProfile
 import org.skepsun.kototoro.core.image.AvifAnimationPolicy
 import org.skepsun.kototoro.core.extensions.DEFAULT_JAR_PRIORITY_ORDER_VALUE
 import org.skepsun.kototoro.core.extensions.SourceNsfwOverrideSet
-import org.skepsun.kototoro.core.github.AppUpdateSource
 import org.skepsun.kototoro.core.model.SourceNsfwOverrides
 import org.skepsun.kototoro.core.ui.preview.TabletPreviewCardStyle
 import org.skepsun.kototoro.reader.core.ZoomMode
@@ -940,10 +939,6 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
             prefs.edit { putString(KEY_GITHUB_MIRROR_SYNC_URL, value) }
         }
 
-    var appUpdateSource: AppUpdateSource?
-        get() = AppUpdateSource.fromValue(prefs.getString(KEY_APP_UPDATE_SOURCE, null))
-        set(value) = prefs.edit { putString(KEY_APP_UPDATE_SOURCE, value?.value) }
-
     enum class HuggingFaceMirror(val value: String) {
         NATIVE("native"),
         HF_MIRROR("hf_mirror");
@@ -1835,9 +1830,6 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
     var isDynamicShortcutsEnabled: Boolean
         get() = prefs.getBoolean(KEY_SHORTCUTS, true)
         set(value) = prefs.edit { putBoolean(KEY_SHORTCUTS, value) }
-
-    val isUnstableUpdatesAllowed: Boolean
-        get() = prefs.getBoolean(KEY_UPDATES_UNSTABLE, false)
 
     var isPagesTabEnabled: Boolean
         get() = prefs.getBoolean(KEY_PAGES_TAB, true)
@@ -3712,7 +3704,6 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         const val KEY_LOCAL_APK_HOT_RELOAD = "local_apk_hot_reload"
         const val KEY_GITHUB_MIRROR = "github_mirror"
         const val KEY_GITHUB_MIRROR_SYNC_URL = "github_mirror_sync_url"
-        const val KEY_APP_UPDATE_SOURCE = "app_update_source"
         const val KEY_SOURCE_HEALTH_BANNER = "source_health_banner"
         const val KEY_SHOW_EXTRA_INFO_ON_CARDS = "show_extra_info_on_cards"
 
@@ -3752,7 +3743,6 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
         const val KEY_SHOW_SOURCE_ON_CARDS = "show_source_on_cards"
         const val KEY_SHARED_ELEMENT_TRANSITIONS = "shared_element_transitions"
         const val KEY_LIST_TO_DETAILS_TRANSITION = "list_to_details_transition"
-        const val KEY_UPDATES_UNSTABLE = "updates_unstable"
         const val KEY_TIPS_CLOSED = "tips_closed"
         const val KEY_SSL_BYPASS = "ssl_bypass"
         const val KEY_CLOUDFLARE_STRATEGY = "cloudflare_strategy"

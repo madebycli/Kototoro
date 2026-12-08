@@ -447,8 +447,6 @@ fun KototoroApp(
     val onManageSourcesClick = mainAppState.onManageSourcesClick
     val onGlobalTagBlacklistClick = mainAppState.onGlobalTagBlacklistClick
     val onTrackingAccountsClick = mainAppState.onTrackingAccountsClick
-    val isAppUpdateAvailable = mainAppState.isAppUpdateAvailable
-    val onAppUpdateClick = mainAppState.onAppUpdateClick
     val isIncognitoModeEnabled = mainAppState.isIncognitoModeEnabled
     val onIncognitoToggle = mainAppState.onIncognitoToggle
     val isLanguagePresetFilterVisible = mainAppState.isLanguagePresetFilterVisible
@@ -1385,8 +1383,6 @@ fun KototoroApp(
                         onSourceSettingsClick = onSourceSettingsClick,
                         onManageSourcesClick = onManageSourcesClick,
                         onTrackingAccountsClick = onTrackingAccountsClick,
-                        isAppUpdateAvailable = isAppUpdateAvailable,
-                        onAppUpdateClick = onAppUpdateClick,
                         isIncognitoModeEnabled = isIncognitoModeEnabled,
                         onIncognitoToggle = onIncognitoToggle,
                         isLanguagePresetFilterVisible = effectiveLanguagePresetFilterVisible,

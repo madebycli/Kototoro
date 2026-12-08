@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.skepsun.kototoro.core.exceptions.EmptyHistoryException
 import org.skepsun.kototoro.core.background.BackgroundArtwork
 import org.skepsun.kototoro.core.background.BackgroundArtworkRepository
-import org.skepsun.kototoro.core.github.AppUpdateRepository
 import org.skepsun.kototoro.core.model.LocalVideoSource
 import org.skepsun.kototoro.core.model.getContentType
 import org.skepsun.kototoro.core.model.looksLikeLocalVideoContent
@@ -45,7 +44,6 @@ data class MainReaderRequest(
 class MainViewModel @Inject constructor(
     private val historyRepository: HistoryRepository,
     private val backgroundArtworkRepository: BackgroundArtworkRepository,
-    private val appUpdateRepository: AppUpdateRepository,
     trackingRepository: TrackingRepository,
     private val settings: AppSettings,
     readingResumeEnabledUseCase: ReadingResumeEnabledUseCase,
@@ -105,8 +103,6 @@ class MainViewModel @Inject constructor(
             initialValue = BackgroundArtwork(),
         )
 
-    val appUpdate = appUpdateRepository.observeAvailableUpdate()
-
     val feedCounter = trackingRepository.observeUnreadUpdatesCount()
         .withErrorHandling()
         .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Lazily, 0)
@@ -139,9 +135,6 @@ class MainViewModel @Inject constructor(
     )
 
     init {
-        launchJob {
-            appUpdateRepository.fetchUpdate()
-        }
         launchJob(Dispatchers.Default) {
             if (sourcesRepository.isSetupRequired()) {
                 onFirstStart.call(Unit)

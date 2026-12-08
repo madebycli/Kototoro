@@ -14,7 +14,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dagger.hilt.android.AndroidEntryPoint
 import org.skepsun.kototoro.R
-import org.skepsun.kototoro.core.github.AppUpdateRepository
 import org.skepsun.kototoro.core.nav.AppRouter
 import org.skepsun.kototoro.core.nav.router
 import org.skepsun.kototoro.core.ui.BaseComposeActivity
@@ -28,7 +27,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ErrorDetailsActivity : BaseComposeActivity() {
-    @Inject lateinit var appUpdateRepository: AppUpdateRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +51,6 @@ class ErrorDetailsActivity : BaseComposeActivity() {
                             }
                         }
                         val disclaimer = when {
-                            appUpdateRepository.isUpdateAvailable -> R.string.error_disclaimer_app_outdated
                             exception.isReportable() -> R.string.error_disclaimer_report
                             else -> 0
                         }
@@ -62,10 +59,6 @@ class ErrorDetailsActivity : BaseComposeActivity() {
                 },
                 confirmButton = {
                     when {
-                        appUpdateRepository.isUpdateAvailable -> TvTextButton(onClick = {
-                            router.openAppUpdate()
-                            finishAfterTransition()
-                        }) { Text(getString(R.string.update)) }
                         exception.isReportable() -> TvTextButton(onClick = {
                             copyToClipboard(getString(R.string.error), exception.stackTraceToString())
                             finishAfterTransition()

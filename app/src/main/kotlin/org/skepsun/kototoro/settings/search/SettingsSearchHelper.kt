@@ -690,7 +690,6 @@ class SettingsSearchHelper @Inject constructor(
 
         val aboutKeys = listOf(
             "app_version" to R.string.check_for_updates,
-            "updates_unstable" to R.string.allow_unstable_updates,
             "changelog" to R.string.changelog,
             "about_help" to R.string.user_manual,
             "about_github" to R.string.source_code,

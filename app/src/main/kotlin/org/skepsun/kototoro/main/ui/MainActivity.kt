@@ -211,7 +211,6 @@ class MainActivity : BaseComposeActivity(), SystemInstallLauncherHost {
             val suggestionState by searchSuggestionViewModel.suggestionState.collectAsStateWithLifecycle(
                 initialValue = SearchSuggestionState(),
             )
-            val appUpdate by viewModel.appUpdate.collectAsStateWithLifecycle(initialValue = null)
             val isIncognitoModeEnabled by viewModel.isIncognitoModeEnabled.collectAsStateWithLifecycle()
             val isResumeEnabled by viewModel.isResumeEnabled.collectAsStateWithLifecycle()
             val sourcePresets by sourcePresetsRepository.observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -381,10 +380,6 @@ class MainActivity : BaseComposeActivity(), SystemInstallLauncherHost {
                     },
                     onTrackingAccountsClick = {
                         this.router.openTrackingAccountsSettings()
-                    },
-                    isAppUpdateAvailable = appUpdate != null,
-                    onAppUpdateClick = {
-                        this.router.openAppUpdate()
                     },
                     isIncognitoModeEnabled = isIncognitoModeEnabled,
                     onIncognitoToggle = {

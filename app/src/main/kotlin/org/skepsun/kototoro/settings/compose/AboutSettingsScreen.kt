@@ -19,8 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.skepsun.kototoro.BuildConfig
 import org.skepsun.kototoro.R
-import org.skepsun.kototoro.core.github.VersionId
-import org.skepsun.kototoro.core.github.isStable
 import org.skepsun.kototoro.core.prefs.AppSettings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,16 +38,10 @@ import androidx.core.graphics.drawable.toBitmap
 
 @Composable
 fun AboutSettingsScreen(
-    settings: AppSettings,
-    isUpdateSupported: Boolean,
-    isUpdateAvailable: Boolean,
-    onCheckUpdate: () -> Unit,
     onChangelogClick: () -> Unit,
     onLinkClick: (key: String) -> Unit,
     onCrashLogsClick: () -> Unit,
 ) {
-    val isStableVersion = VersionId(BuildConfig.VERSION_NAME).isStable
-
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -72,34 +64,6 @@ fun AboutSettingsScreen(
             }
             item(key = "about_overview") {
                 SettingsPreferenceGroup(title = stringResource(R.string.about)) {
-                    item {
-                        SettingsActionPreference(
-                            title = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
-                            iconRes = R.drawable.ic_app_update,
-                            summary = stringResource(R.string.check_for_updates),
-                            enabled = isUpdateSupported,
-                            showUpdateBadge = isUpdateAvailable,
-                            onClick = onCheckUpdate,
-                        )
-                    }
-                    if (isUpdateSupported) {
-                        item {
-                            SettingsSwitchPreference(
-                                title = stringResource(R.string.allow_unstable_updates),
-                                iconRes = R.drawable.ic_new,
-                                summary = stringResource(R.string.allow_unstable_updates_summary),
-                                checked = if (isStableVersion) {
-                                    settings.prefs.getBoolean(AppSettings.KEY_UPDATES_UNSTABLE, false)
-                                } else {
-                                    true
-                                },
-                                enabled = isStableVersion,
-                                onCheckedChange = { checked ->
-                                    settings.prefs.edit().putBoolean(AppSettings.KEY_UPDATES_UNSTABLE, checked).apply()
-                                },
-                            )
-                        }
-                    }
                     item {
                         SettingsActionPreference(
                             title = stringResource(R.string.changelog),
@@ -136,20 +100,13 @@ fun AboutSettingsScreen(
                             onClick = { onLinkClick(AppSettings.KEY_LINK_GITHUB) },
                         )
                     }
+                    // Fork: one entry that supports the upstream project instead of the donation links.
                     item {
                         SettingsActionPreference(
-                            title = stringResource(R.string.about_donate),
+                            title = stringResource(R.string.about_support_upstream),
                             iconRes = R.drawable.ic_heart_outline,
                             summary = stringResource(R.string.url_donate),
                             onClick = { onLinkClick(AppSettings.KEY_LINK_DONATE) },
-                        )
-                    }
-                    item {
-                        SettingsActionPreference(
-                            title = stringResource(R.string.about_donate_afdian),
-                            iconRes = R.drawable.ic_heart_outline,
-                            summary = stringResource(R.string.url_afdian),
-                            onClick = { onLinkClick(AppSettings.KEY_LINK_AFDIAN) },
                         )
                     }
                     item {
@@ -206,6 +163,11 @@ private fun AboutBanner() {
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                 )
             }
         }

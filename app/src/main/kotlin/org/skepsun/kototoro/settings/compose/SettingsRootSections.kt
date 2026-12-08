@@ -156,7 +156,7 @@ fun buildSettingsRootSections(
                 key = "help_feedback",
                 iconRes = R.drawable.ic_info_outline,
                 iosIconColor = SettingsRootIconColor.BLUE,
-                title = context.getString(R.string.help_and_feedback),
+                title = context.getString(R.string.about_app), // Fork: renamed
                 summary = context.getString(R.string.app_version, BuildConfig.VERSION_NAME),
                 onClick = { onOpenDestination(SettingsDestination.AboutSettings) },
             ),

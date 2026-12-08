@@ -82,8 +82,6 @@ data class MainAppState(
     val onManageSourcesClick: () -> Unit = onSourceSettingsClick,
     val onGlobalTagBlacklistClick: () -> Unit = {},
     val onTrackingAccountsClick: () -> Unit = {},
-    val isAppUpdateAvailable: Boolean = false,
-    val onAppUpdateClick: () -> Unit = {},
     val isIncognitoModeEnabled: Boolean = false,
     val onIncognitoToggle: () -> Unit = {},
     val isLanguagePresetFilterVisible: Boolean = false,

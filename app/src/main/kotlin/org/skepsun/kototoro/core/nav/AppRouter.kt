@@ -130,7 +130,6 @@ import org.skepsun.kototoro.search.ui.ContentListActivity
 import org.skepsun.kototoro.search.ui.multi.SearchActivity
 import org.skepsun.kototoro.settings.sources.blacklist.GlobalTagBlacklistActivity
 import org.skepsun.kototoro.settings.SettingsActivity
-import org.skepsun.kototoro.settings.about.AppUpdateActivity
 import org.skepsun.kototoro.settings.override.OverrideConfigActivity
 import org.skepsun.kototoro.settings.reader.ReaderTapGridConfigActivity
 import org.skepsun.kototoro.settings.sources.auth.SourceAuthActivity
@@ -624,7 +623,6 @@ class AppRouter(
         openVideoContent(manga, null, state, positionMs)
     }
 
-    fun openAppUpdate() = startActivity(AppUpdateActivity::class.java)
 
 
 

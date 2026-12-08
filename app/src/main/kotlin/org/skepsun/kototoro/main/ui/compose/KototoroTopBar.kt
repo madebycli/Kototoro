@@ -167,15 +167,6 @@ data class KototoroTopBarMenuAction(
     val onClick: () -> Unit,
 )
 
-@Composable
-private fun UpdateBadgeDot(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(8.dp)
-            .background(MaterialTheme.colorScheme.error, RoundedCornerShape(percent = 50)),
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun KototoroTopBar(
@@ -190,8 +181,6 @@ fun KototoroTopBar(
     onSourceSettingsClick: () -> Unit = {},
     onManageSourcesClick: () -> Unit = onSourceSettingsClick,
     onTrackingAccountsClick: () -> Unit = {},
-    isAppUpdateAvailable: Boolean = false,
-    onAppUpdateClick: () -> Unit = {},
     isLanguagePresetFilterVisible: Boolean = false,
     languagePresetEntries: List<SourcePreset> = emptyList(),
     activeLanguagePresetId: Long = -1L,
@@ -381,7 +370,6 @@ fun KototoroTopBar(
                     modifier = Modifier
                         .focusRequester(moreMenuAnchorFocus)
                         .tvDownFocusLink(contentDownFocus),
-                    badge = isAppUpdateAvailable,
                     size = topBarControlHeight,
                     iconSize = topBarIconSize,
                     inactiveTint = actionTint,
@@ -567,24 +555,7 @@ fun KototoroTopBar(
                         onSettingsClick()
                     },
                 )
-                CompactDropdownMenuItem(
-                    text = { CompactDropdownMenuText(stringResource(R.string.help_and_feedback)) },
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_info_outline),
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = if (isAppUpdateAvailable) {
-                        { UpdateBadgeDot() }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        isMoreMenuExpanded = false
-                        onHelpClick()
-                    },
-                )
+                // Fork: "Help & feedback" lives in the settings only.
                 CompactDropdownMenuItem(
                     text = { CompactDropdownMenuText(stringResource(R.string.incognito_mode)) },
                     leadingIcon = {
