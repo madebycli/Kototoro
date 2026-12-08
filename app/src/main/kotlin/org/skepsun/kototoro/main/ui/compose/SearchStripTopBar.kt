@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -465,6 +467,7 @@ internal fun MaterialTabStrip(
     modifier: Modifier = Modifier,
     indicatorBottomInset: Dp = 0.dp,
     downFocusRequester: FocusRequester? = null,
+    badges: List<Int> = emptyList(),
 ) {
     if (titles.isEmpty()) return
     val lastIndex = titles.lastIndex
@@ -614,22 +617,31 @@ internal fun MaterialTabStrip(
                         .padding(horizontal = TabPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (index == shownIndex) primary else unselected,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { layout ->
-                            if (index < geometry.count) {
-                                val width = layout.size.width.toFloat()
-                                if (geometry.textWidth[index] != width) {
-                                    geometry.textWidth[index] = width
-                                    layoutVersion++
-                                }
-                            }
+                    // A badge sits outside the text's bounds, like TabLayout's BadgeDrawable, so the
+                    // indicator still measures the text alone.
+                    BadgedBox(
+                        badge = {
+                            val count = badges.getOrElse(index) { 0 }
+                            if (count > 0) Badge { Text(count.toString()) }
                         },
-                    )
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (index == shownIndex) primary else unselected,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { layout ->
+                                if (index < geometry.count) {
+                                    val width = layout.size.width.toFloat()
+                                    if (geometry.textWidth[index] != width) {
+                                        geometry.textWidth[index] = width
+                                        layoutVersion++
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

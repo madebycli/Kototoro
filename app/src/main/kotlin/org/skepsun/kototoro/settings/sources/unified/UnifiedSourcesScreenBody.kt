@@ -176,7 +176,23 @@ fun UnifiedSourcesScreen(
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
-                if (readyState != null) {
+                if (unifiedSourcesUseStripHeader()) {
+                    UnifiedSourcesStripHeader(
+                        pagerState = pagerState,
+                        state = readyState,
+                        onTabReselect = { tab ->
+                            when (tab) {
+                                UNIFIED_SOURCES_TAB_SOURCES -> sourceListState.animateScrollToItem(0)
+                                UNIFIED_SOURCES_TAB_REPOSITORIES -> repositoryListState.animateScrollToItem(0)
+                                UNIFIED_SOURCES_TAB_PACKAGES -> packageListState.animateScrollToItem(0)
+                            }
+                        },
+                        onContentTypeClick = onContentTypeClick,
+                        onKindClick = onKindClick,
+                        onRepositoryFilterClick = onRepositoryFilterClick,
+                        onPackageStatusClick = onPackageStatusClick,
+                    )
+                } else if (readyState != null) {
                     UnifiedSourcesContextualFilterTabs(
                         tab = selectedTab,
                         state = readyState,

@@ -141,7 +141,7 @@ class UnifiedSourcesActivity : BaseComposeActivity() {
 
         SettingsSectionScaffold(
             title = if (searchActive) null else stringResource(R.string.extension_management),
-            titleContent = if (!searchActive) {
+            titleContent = if (!searchActive && !unifiedSourcesUseStripHeader()) {
                 {
                     UnifiedSourcesTopBarTabs(
                         pagerState = pagerState,
