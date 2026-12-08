@@ -15,16 +15,25 @@ what is still open, so work does not depend on chat history. Rules for the fork 
   working and shown afterwards. Anything that changes what the app does or adds a feature is asked
   first. Asking beats guessing.
 - **Never in the app, not even as code:** a manga/light-novel toggle, background lettering
-  (watermark), any Clio welcome screen. No Clio code or resources are copied.
+  (watermark), any Clio welcome screen. No Clio code or resources are copied. The one exception the owner
+  made: the two icons of Clio's mode toggle become the default icons of the built-in Manga and Novel
+  spaces (both are standard Material icons; the manga one already ships with Kototoro as `ic_read`).
+- **New strings** only in English and German.
+- **No glass look for new fork elements.** Existing glass code stays as it is.
+- **Phones in portrait first.** Landscape must not break; tablets, TV and iOS are not a target.
 
 ## Testing and delivery
 
 - Only performance builds (`benchmark`, R8) are handed out, never debug builds.
 - Preview builds are numbered: `Kototoro-Preview-Update-<n>-<commit>-arm64-v8a.apk`.
+- **Published previews** come from a workflow on the branch `kototoro-preview` of `madebycli/clio`
+  (no shared history with Clio; nothing else there changes). It builds the fork as
+  `io.github.madebycli.clionext`, signs it with Clio's existing release key and publishes a pre-release
+  "Kototoro Preview Update <n>". The first such preview is a new app beside Updates 1 and 2 (they used the
+  debug key and the id `org.skepsun.kototoro.preview`); from then on previews update each other.
 - The preview installs beside the original Kototoro (own app ID, own provider authorities and sync
   account; checked by `scripts/fork/check_preview_apk.py`).
-- Emulator checks should run at **Pixel 9 size on Android 17**. Until that image is set up, checks run
-  on the existing 1080x2400 emulator and say so.
+- Emulator checks run at **Pixel 9 size on Android 17** (AVD `pixel9_a17`, 1080x2424, 420 dpi).
 - The owner imports real data from a backup of the original app; no test data is needed on the phone.
 - Status reports describe what was changed and how it was checked. No screen recordings needed.
 - Backups must contain the fork's own settings. They live in the main preferences and are covered by
@@ -42,24 +51,35 @@ what is still open, so work does not depend on chat history. Rules for the fork 
 | Explore page | The search field folds away on scroll like on other pages (no longer pinned). |
 | Search overlay | Content and open animation stay Kototoro's. In the search-strip style the field must have the same size and position as the field in the top bar. |
 | Search field menu (three dots, icons) | Stays as it is. |
-| Signing | The preview should not stay on the debug key (open: where the release key is kept). |
+| Signing | Published previews are signed with Clio's existing release key, through the workflow in the Clio repository. No new key. |
+| App ID | `io.github.madebycli.clionext` (the name shown on the phone is still open; it must not be "Clio Next"). |
+| Release rhythm | Every Upstream stable release is lifted at once, followed by a small preview release. |
+| Spaces | Editing and creating spaces stay unchanged. Only the default icons of the built-in Manga and Novel spaces change (Clio's toggle icons); Anime keeps Kototoro's icon. Moving custom spaces up and down already exists in each row's menu. |
+| Extension management | In the search-strip style: Clio-like Material tabs under the toolbar instead of the iOS-like capsule, and each filter group as one dropdown; content types and source types allow several picks. |
+| Colour mode "Clio Expressive" | Only if Clio 10's Expressive background colours differ from Kototoro's Expressive; then as an extra colour mode. Otherwise dropped. |
+| Shimmer on cards and chips | Gone in the Material style; fine. |
 
 ## Open work
 
 - [ ] Explore tabs appear after the page: content first sits low, then jumps up (seen by the owner).
-- [ ] Explore: let the search field fold away on scroll in the search-strip style.
-- [ ] Search overlay field: same size and position as the top bar field.
-- [ ] Extension management: the top switcher (Sources / Repositories / Packages) looks like iOS; the owner
-      wants it changed. The filter chips below could become a dropdown like in the top bar.
+- [x] Explore: let the search field fold away on scroll in the search-strip style (`37db10864`, to be
+      checked on the emulator).
+- [x] Search overlay field: same size and position as the top bar field (`b72fc939f`, to be checked).
+- [x] Extension management: Clio-like tabs and filter dropdowns (`810b1ca00`, to be checked).
+- [ ] Repository filter: allow several repositories at once? (asked; today one at a time)
+- [ ] Workbench pop-up: background must not react while scrolling the pop-up (to be checked).
+- [ ] Landscape: setting "Allow landscape", off by default; tablets/TV keep Kototoro's behaviour (proposed,
+      awaiting the owner's answer).
 - [ ] Favourites: check whether the gap between the search field and the tabs grew compared to the
       original app.
-- [ ] Workbench space icons: the manga icon reads as "gallery"; new icons to be chosen.
+- [x] Built-in space icons: Clio's toggle icons for Manga and Novel (`27e8f6111`).
 - [ ] Colour mode "Clio Expressive".
 - [ ] Stutter on Discover / Extensions (#7): the Explore hero has a perpetual background animation
       (*Panorama cover animation*, on by default) that redraws the page without pause. Not yet confirmed
       as the cause.
-- [ ] Release signing key for the fork.
-- [ ] Emulator at Pixel 9 size with Android 17.
+- [x] Release workflow in the Clio repository (branch `kototoro-preview`).
+- [x] Emulator at Pixel 9 size with Android 17.
+- [ ] Name of the app on the phone (open).
 
 ## Done (with evidence)
 

@@ -39,6 +39,10 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 | `main/ui/compose/KototoroTopBar.kt` | Verzweigung in `SearchStripFieldRow`/`SearchStripRails` |
 | `settings/AppearanceSettingsRoute.kt`, `settings/compose/AppearanceSettingsScreen.kt` | Stil-Auswahl, Ausblenden der Tab-Position, Zeile `ChromeScrollBehaviorPreference()` nach „Navigation anheften“ |
 | `explore/ui/compose/ExploreHostScreen.kt` | Zeile `KeepBrowseListAtTopWhenHeroArrives(...)`: Liste bleibt oben, wenn der Empfehlungs-Kopf nachlädt |
+| `main/ui/compose/KototoroApp.kt` (Pin-Bedingung) | Ein Seiten-Umschalter (Erkunden) hält die Leiste im Search-Strip nicht mehr fest |
+| `main/ui/compose/KototoroSearchOverlay.kt` | Im Search-Strip `SearchStripOverlayBar` statt `SearchPillTopBar` |
+| `settings/sources/unified/UnifiedSourcesActivity.kt`, `UnifiedSourcesScreenBody.kt` | Im Search-Strip `UnifiedSourcesStripHeader` (Tabs + Filter-Menüs) statt Kapsel-Tabs und Chip-Reihen |
+| `space/ui/SpaceSwitcher.kt`, `settings/compose/SpacesSettingsScreen.kt` | Standard-Icons der eingebauten Bereiche Manga (`ic_read`) und Roman (`ic_space_novel`) |
 | `space/ui/SpaceSwitcher.kt` | `SpaceSidekickCardContent`, `rememberSidekickCoverRequest` `internal` statt `private` (für das Dropdown) |
 | `settings/compose/SpacesSettingsScreen.kt` | Griff-Position im Search-Strip ausgeblendet (`switcherHandleShown`) |
 | `core/ui/compose/KototoroLoadingIndicator.kt` | Pull-to-Refresh: Indikator-Position, Halten der Leiste |
@@ -48,7 +52,8 @@ Beim Upstream-Update entstehen Konflikte nur hier. Stand: Basis `v2.6.1`.
 Eigene Dateien (konfliktfrei): `main/ui/compose/SearchStripTopBar.kt`, `SearchStripWorkbenchButton.kt`, `space/ui/SpaceWorkbenchDropdown.kt`,
 `ChromeOffsetScrollConnection.kt`, `DockScrollConnection.kt`, `core/ui/compose/ChromeScrollCoupling.kt`,
 `core/prefs/ChromeScrollBehavior.kt`, `settings/compose/ChromeScrollBehaviorPreference.kt`,
-`explore/ui/compose/BrowseHeroTopAnchor.kt`,
+`explore/ui/compose/BrowseHeroTopAnchor.kt`, `main/ui/compose/SearchStripOverlayBar.kt`,
+`settings/sources/unified/UnifiedSourcesStripHeader.kt`, `res/drawable/ic_space_novel.xml`,
 `details/domain/DescriptionMarkup.kt`, `core-ui/.../markdown/MarkdownText.kt`,
 `res/values*/strings_search_strip.xml`, `res/values*/strings_chrome_scroll.xml` und die zugehörigen Tests.
 
@@ -75,7 +80,7 @@ Die Schritt-für-Schritt-Anleitung ist der Skill `.claude/skills/fork-upstream-u
 | Art | Wann | Version | App-ID |
 |---|---|---|---|
 | **Stable** | Upstream hat ein Stable-Release veröffentlicht, und der Fork ist darauf gehoben | Upstream-Version (z. B. `2.6.1`) | wie Upstream |
-| **Preview** | Eigene Fork-Änderungen zum Testen | Upstream-Basis + Commit, z. B. `2.6.1` / `671a8475b` im Dateinamen | `org.skepsun.kototoro.preview` |
+| **Preview** | Eigene Fork-Änderungen zum Testen | Update-Nummer + Commit im Dateinamen, z. B. `Kototoro-Preview-Update-2-671a8475b-arm64-v8a.apk` | veröffentlicht: `io.github.madebycli.clionext`; lokal: `org.skepsun.kototoro.preview` |
 
 - Ein reines Upstream-Update ohne Konflikte mit Fork-Features bekommt **kein** Preview, sondern direkt Stable.
 - Previews gibt es nur für eigene Änderungen.
@@ -94,7 +99,13 @@ Die Schritt-für-Schritt-Anleitung ist der Skill `.claude/skills/fork-upstream-u
   Kommt upstream ein neuer Provider mit festem Namen dazu, hier ergänzen.
 - `profileable` ist gesetzt (Perfetto/Systrace möglich). `android.util.Log`-Ausgaben bleiben erhalten,
   Stellen hinter `BuildConfig.DEBUG` sind in Performance-Builds aus.
-- GitHub-Releases setzen Signierschlüssel voraus (`KEYSTORE_BASE64` usw. in den Repo-Secrets). Solange
-  die fehlen, werden APKs direkt weitergegeben und es gibt kein GitHub-Release.
+- **Veröffentlichte Previews** baut der Workflow `.github/workflows/kototoro-preview.yml` auf dem eigenen
+  Branch `kototoro-preview` im Repo `madebycli/clio` (keine gemeinsame Historie mit Clio, ändert dort nichts
+  anderes). Er baut den Fork-Commit aus `kototoro-preview.env` mit `-PforkAppId=io.github.madebycli.clionext`
+  (eigene Sync-Namen in `scripts/fork/clionext-res`), signiert mit Clios vorhandenem Release-Schlüssel (Secrets
+  `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), prüft den Pflicht-Grep und jede APK
+  (`check_preview_apk.py --app-id io.github.madebycli.clionext`) und veröffentlicht sie als Pre-Release
+  „Kototoro Preview Update <n>“ (nie als „latest“). Auslösen: `KOTOTORO_REF` und `UPDATE` in der Datei setzen,
+  committen, pushen. Lokale Test-Builds ohne Properties bleiben `org.skepsun.kototoro.preview` mit Debug-Signatur.
 - `versionCode`/`versionName` bleiben auf Upstream-Werten, damit `app/build.gradle` konfliktfrei bleibt.
   Die Fork-Kennung steht im Dateinamen (Basis + Commit).
